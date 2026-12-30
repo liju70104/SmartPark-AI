@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | Gate Control</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="booking-body">
+
+<header class="booking-header">
+
+    <div class="booking-brand">
+
+        Smart<span>Park</span>
+
+    </div>
+
+    <nav>
+
+        <a href="/admin/dashboard">Admin Dashboard</a>
+
+        <a href="/admin/parking">Parking Management</a>
+
+        <a href="/admin/gate">Gate Control</a>
+
+    </nav>
+
+</header>
+
+
+<main class="booking-container">
+
+    <div class="booking-heading">
+
+        <p class="booking-caption">
+            ADMIN ACCESS
+        </p>
+
+        <h1>Intelligent Gate Control</h1>
+
+        <p>
+            QR verification and automated parking status management.
+        </p>
+
+    </div>
+
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="booking-alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <section class="booking-panel">
+
+        <h2>Verify Parking Ticket</h2>
+
+        <form method="POST"
+              action="/admin/gate/verify"
+              enctype="multipart/form-data"
+              class="booking-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <label>Entry / Exit Operation</label>
+
+            <select name="action" required>
+
+                <option value="entry">
+                    Verify Vehicle Entry
+                </option>
+
+                <option value="exit">
+                    Verify Vehicle Exit
+                </option>
+
+            </select>
+
+
+            <label>Upload QR Ticket Image</label>
+
+            <input type="file"
+                   name="qr_image"
+                   accept="image/png,image/jpeg">
+
+
+            <label>OR Enter Booking Reference</label>
+
+            <input type="text"
+                   name="reference"
+                   placeholder="Enter booking reference">
+
+
+            <label>Vehicle Registration Number</label>
+
+            <input type="text"
+                   name="vehicle_number"
+                   placeholder="Enter vehicle number"
+                   required>
+
+
+            <p class="booking-note">
+
+                Software-only gate verification.
+                No physical barrier is connected.
+
+            </p>
+
+
+            <button type="submit"
+                    class="booking-primary">
+
+                Verify & Update Parking Status
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <section class="booking-panel booking-history">
+
+        <h2>Vehicle Entry & Exit Records</h2>
+
+        <div class="booking-table-wrapper">
+
+            <table class="booking-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Booking Reference</th>
+
+                        <th>Vehicle</th>
+
+                        <th>Location</th>
+
+                        <th>Slot</th>
+
+                        <th>Entry (IST)</th>
+
+                        <th>Exit (IST)</th>
+
+                        <th>Status</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for record in records %}
+
+                        <tr>
+
+                            <td>{{ record.reference }}</td>
+
+                            <td>{{ record.vehicle_number }}</td>
+
+                            <td>{{ record.location_name }}</td>
+
+                            <td>{{ record.slot_label }}</td>
+
+                            <td>{{ record.entry_time or "Pending" }}</td>
+
+                            <td>{{ record.exit_time or "Pending" }}</td>
+
+                            <td>
+
+                                {{ record.status
+                                    | replace("_", " ")
+                                    | title }}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="7">
+
+                                No booking records found.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

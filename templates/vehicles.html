@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | My Vehicles</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="booking-body">
+
+<header class="booking-header">
+
+    <div class="booking-brand">
+
+        Smart<span>Park</span>
+
+    </div>
+
+    <nav>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/bookings">My Bookings</a>
+
+        <a href="/my-vehicles">My Vehicles</a>
+
+    </nav>
+
+</header>
+
+<main class="booking-container">
+
+    <div class="booking-heading">
+
+        <h1>My Vehicles</h1>
+
+        <p>Manage your personal vehicle collection.</p>
+
+    </div>
+
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="booking-alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <section class="booking-columns">
+
+        <!-- ADD VEHICLE -->
+
+        <div class="booking-panel">
+
+            <h2>Add New Vehicle</h2>
+
+            <form class="booking-form"
+                  method="POST"
+                  action="/my-vehicles/add">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+                <label>Vehicle Nickname</label>
+
+                <input type="text"
+                       name="nickname"
+                       maxlength="50"
+                       placeholder="Example: Family Car">
+
+                <label>Vehicle Registration Number</label>
+
+                <input type="text"
+                       name="vehicle_number"
+                       maxlength="18"
+                       placeholder="Enter registration number"
+                       required>
+
+                <label>Vehicle Type</label>
+
+                <select name="vehicle_type" required>
+
+                    {% for item in vehicle_types %}
+
+                        <option value="{{ item }}">
+
+                            {{ item }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <button class="booking-primary" type="submit">
+
+                    + Add Vehicle
+
+                </button>
+
+            </form>
+
+        </div>
+
+
+        <!-- SAVED VEHICLES -->
+
+        <div class="booking-panel">
+
+            <h2>Saved Vehicles ({{ vehicles | length }})</h2>
+
+            <div class="saved-vehicle-list">
+
+                {% for vehicle in vehicles %}
+
+                    <article class="saved-vehicle-card">
+
+                        <div class="vehicle-card-top">
+
+                            <div class="vehicle-symbol">
+
+                                {% if vehicle.vehicle_type == "Bike" %}
+
+                                    🏍
+
+                                {% elif vehicle.vehicle_type == "EV" %}
+
+                                    ⚡
+
+                                {% else %}
+
+                                    🚘
+
+                                {% endif %}
+
+                            </div>
+
+                            <div>
+
+                                <p>
+                                    {{ vehicle.nickname or vehicle.vehicle_type }}
+                                </p>
+
+                                <h3>{{ vehicle.vehicle_number }}</h3>
+
+                                <small>{{ vehicle.vehicle_type }}</small>
+
+                            </div>
+
+                        </div>
+
+
+                        <details>
+
+                            <summary>Edit Vehicle</summary>
+
+                            <form method="POST"
+                                  class="booking-form"
+
+                                  action="/my-vehicles/{{ vehicle.id }}/edit">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <label>Nickname</label>
+
+                                <input type="text"
+                                       name="nickname"
+                                       maxlength="50"
+                                       value="{{ vehicle.nickname }}">
+
+                                <label>Vehicle Type</label>
+
+                                <select name="vehicle_type">
+
+                                    {% for item in vehicle_types %}
+
+                                        <option value="{{ item }}"
+
+                                            {% if item == vehicle.vehicle_type %}
+
+                                                selected
+
+                                            {% endif %}>
+
+                                            {{ item }}
+
+                                        </option>
+
+                                    {% endfor %}
+
+                                </select>
+
+                                <button class="booking-primary"
+                                        type="submit">
+
+                                    Save Changes
+
+                                </button>
+
+                            </form>
+
+                        </details>
+
+
+                        <div class="vehicle-actions">
+
+                            <a href="/my-vehicles?vehicle={{ vehicle.id }}#vehicle-history"
+
+                               class="pdf-button">
+
+                                Parking History
+
+                            </a>
+
+                            <form method="POST"
+
+                                  action="/my-vehicles/{{ vehicle.id }}/delete">
+
+                                <input type="hidden"
+
+                                       name="csrf_token"
+
+                                       value="{{ csrf_token() }}">
+
+                                <button class="booking-cancel"
+                                        type="submit">
+
+                                    Remove
+
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    </article>
+
+                {% else %}
+
+                    <p>No vehicles added yet.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- VEHICLE HISTORY -->
+
+    {% if selected_vehicle %}
+
+        <section class="booking-panel booking-history"
+
+                 id="vehicle-history">
+
+            <h2>
+
+                Parking History —
+                {{ selected_vehicle.vehicle_number }}
+
+            </h2>
+
+            <div class="booking-table-wrapper">
+
+                <table class="booking-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Session ID</th>
+
+                            <th>Parking Location</th>
+
+                            <th>Amount</th>
+
+                            <th>Status</th>
+
+                            <th>Invoice</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for session in history %}
+
+                            <tr>
+
+                                <td>#{{ session.id }}</td>
+
+                                <td>{{ session.place }}</td>
+
+                                <td>
+
+                                    {% if session.amount is not none %}
+
+                                        ₹{{ session.amount }}
+
+                                    {% else %}
+
+                                        Pending
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>{{ session.status | title }}</td>
+
+                                <td>
+
+                                    {% if session.finish is not none %}
+
+                                        <a href="/api/sessions/{{ session.id }}/pdf">
+
+                                            Download PDF
+
+                                        </a>
+
+                                    {% else %}
+
+                                        Pending
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    No parking history found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

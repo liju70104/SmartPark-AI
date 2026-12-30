@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | ML Demand Forecast</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="booking-body">
+
+<header class="booking-header">
+
+    <div class="booking-brand">
+
+        Smart<span>Park</span>
+
+    </div>
+
+    <nav>
+
+        <a href="/admin/dashboard">Admin Dashboard</a>
+
+        <a href="/admin/parking">Parking Management</a>
+
+        <a href="/admin/gate">Gate Control</a>
+
+    </nav>
+
+</header>
+
+
+<main class="booking-container">
+
+    <div class="booking-heading">
+
+        <p class="booking-caption">
+            MACHINE LEARNING ANALYTICS
+        </p>
+
+        <h1>Parking Demand Forecast</h1>
+
+        <p>
+
+            Hourly vehicle entry prediction using
+            Random Forest Regression.
+
+        </p>
+
+    </div>
+
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="booking-alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <section class="booking-panel">
+
+        <form method="GET"
+              action="/admin/demand"
+              class="booking-form">
+
+            <label>Select Parking Location</label>
+
+            <select name="location" required>
+
+                {% for location in locations %}
+
+                    <option value="{{ location.id }}"
+
+                        {% if location.id == location_id %}
+                            selected
+                        {% endif %}>
+
+                        {{ location.name }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+            <button class="booking-primary"
+                    type="submit">
+
+                Analyze Parking Demand
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    <div class="booking-stats">
+
+        <div class="booking-stat">
+
+            <p>Total Recorded Entries</p>
+
+            <h2>{{ recorded_entries }}</h2>
+
+        </div>
+
+        <div class="booking-stat">
+
+            <p>Confirmed Observation Days</p>
+
+            <h2>{{ observed_days | length }}</h2>
+
+        </div>
+
+        <div class="booking-stat">
+
+            <p>Eligible Dataset Entries</p>
+
+            <h2>{{ training_entries }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <!-- RECORDED HOURLY DATA -->
+
+    <section class="booking-panel">
+
+        <h2>Today's Recorded Vehicle Entries</h2>
+
+        <p class="booking-note">
+
+            Local QR check-ins recorded on {{ today }}.
+            Hours shown before closing are partial observations.
+            This is not external parking occupancy.
+
+        </p>
+
+        {% set history_max = [
+            1,
+            today_history | map(attribute="count") | max
+        ] | max %}
+
+        {% for item in today_history %}
+
+            <div class="demand-graph-row">
+
+                <span>{{ item.hour }}</span>
+
+                <progress value="{{ item.count }}"
+                          max="{{ history_max }}">
+
+                </progress>
+
+                <strong>{{ item.count }}</strong>
+
+            </div>
+
+        {% endfor %}
+
+    </section>
+
+
+    <!-- MODEL PREDICTION -->
+
+    <section class="booking-panel booking-history">
+
+        <h2>Next-Day Prediction — {{ tomorrow }}</h2>
+
+        {% if forecast %}
+
+            <div class="booking-stats">
+
+                <div class="booking-stat">
+
+                    <p>Predicted Peak Hour</p>
+
+                    <h2>{{ peak.hour }}</h2>
+
+                </div>
+
+                <div class="booking-stat">
+
+                    <p>Random Forest MAE</p>
+
+                    <h2>{{ mae }}</h2>
+
+                </div>
+
+                <div class="booking-stat">
+
+                    <p>Baseline MAE</p>
+
+                    <h2>{{ baseline_mae }}</h2>
+
+                </div>
+
+            </div>
+
+
+            <p>
+
+                Training hours: {{ train_hours }}
+
+                | Testing hours: {{ test_hours }}
+
+            </p>
+
+
+            <div class="demand-chart">
+
+                {% for item in forecast %}
+
+                    <div class="demand-graph-row">
+
+                        <span>{{ item.hour }}</span>
+
+                        <progress value="{{ item.count }}"
+                                  max="{{ max_prediction }}">
+
+                        </progress>
+
+                        <strong>{{ item.count }}</strong>
+
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <p class="booking-note">
+
+                Predictions estimate the expected hourly
+                local QR entry count, not guaranteed vehicle
+                arrivals or available slots.
+
+                MAE measures average prediction error.
+                Lower values are better.
+
+                A small training dataset may produce
+                unreliable forecasts.
+
+            </p>
+
+        {% else %}
+
+            <div class="demand-unavailable">
+
+                <h2>ML Training Data Insufficient</h2>
+
+                <p>
+
+                    The model will train automatically when
+                    sufficient observation data is available.
+
+                </p>
+
+                <p>
+
+                    Complete observation days:
+                    {{ observed_days | length }} / 7
+
+                </p>
+
+                <p>
+
+                    Recorded entries on observed days:
+                    {{ training_entries }} / 20
+
+                </p>
+
+                <p>
+
+                    Observed days containing entries:
+                    {{ active_days }} / 3
+
+                </p>
+
+                <p>
+
+                    No synthetic or fabricated predictions
+                    have been generated.
+
+                </p>
+
+            </div>
+
+        {% endif %}
+
+    </section>
+
+
+    <!-- DATA QUALITY / OBSERVATION CONTROL -->
+
+    {% if location_id %}
+
+        <section class="booking-panel booking-history">
+
+            <h2>Confirm Historical Observation</h2>
+
+            <p class="booking-note">
+
+                Confirm a day only if the selected local prototype
+                location's entry records were complete for that
+                entire day.
+
+                Do not confirm unmonitored days.
+
+            </p>
+
+
+            <form method="POST"
+
+                  action="/admin/demand/observe"
+
+                  class="booking-form">
+
+                <input type="hidden"
+
+                       name="csrf_token"
+
+                       value="{{ csrf_token() }}">
+
+
+                <input type="hidden"
+
+                       name="location_id"
+
+                       value="{{ location_id }}">
+
+
+                <label>Observation Date</label>
+
+                <input type="date"
+                       name="observed_date"
+                       max="{{ yesterday }}"
+                       required>
+
+
+                <label>
+
+                    <input type="checkbox"
+
+                           name="confirmed"
+
+                           value="yes"
+
+                           style="width:auto">
+
+                    I confirm the local entry records
+                    are complete for this date.
+
+                </label>
+
+
+                <button type="submit"
+
+                        name="action"
+
+                        value="confirm"
+
+                        class="booking-primary">
+
+                    Confirm Observation
+
+                </button>
+
+
+                <button type="submit"
+
+                        name="action"
+
+                        value="remove"
+
+                        class="booking-cancel">
+
+                    Remove Observation Confirmation
+
+                </button>
+
+            </form>
+
+
+            <h3>Confirmed Dates</h3>
+
+            {% for day in observed_days %}
+
+                <p>{{ day }}</p>
+
+            {% else %}
+
+                <p>No historical observation days confirmed.</p>
+
+            {% endfor %}
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+</body>
+</html>

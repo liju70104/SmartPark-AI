@@ -1,0 +1,636 @@
+/* ============================================
+   SMARTPARK FINAL PREMIUM DESIGN SYSTEM
+   ============================================ */
+
+:root {
+
+    --premium-bg: #0b1220;
+
+    --premium-surface: #142235;
+
+    --premium-border: #2b4258;
+
+    --premium-accent: #55ead8;
+
+    --premium-violet: #a58cff;
+
+    --premium-muted: #a5b7cc;
+
+    --premium-text: #eef5ff;
+
+    --premium-shadow: 0 20px 60px #00000030;
+
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+
+    color: var(--premium-text);
+
+    background:
+
+        radial-gradient(
+            ellipse at 90% 0%,
+            #143348 0%,
+            transparent 40%
+        ),
+
+        radial-gradient(
+            ellipse at 10% 90%,
+            #1b1933 0%,
+            transparent 35%
+        ),
+
+        var(--premium-bg);
+
+    background-attachment: fixed;
+
+    font-family: "Segoe UI", system-ui, sans-serif;
+
+}
+
+::selection {
+
+    background: #55ead844;
+
+    color: white;
+
+}
+
+
+/* ============================================
+   SIDEBAR
+   ============================================ */
+
+.app-sidebar {
+
+    background: linear-gradient(
+        180deg,
+        #111c2c,
+        #0c1422
+    );
+
+    border-right: 1px solid #2b4157;
+
+    gap: 25px;
+
+    overflow-y: auto;
+
+    scrollbar-width: thin;
+
+}
+
+.sidebar-menu {
+
+    gap: 6px;
+
+}
+
+.sidebar-link {
+
+    min-height: 46px;
+
+    border-radius: 10px;
+
+    transition:
+
+        background 0.2s,
+
+        color 0.2s,
+
+        border-color 0.2s;
+
+}
+
+.sidebar-link:hover {
+
+    background: #173044;
+
+    border-color: #31576a;
+
+    color: white;
+
+}
+
+.sidebar-link.active {
+
+    background: linear-gradient(
+        100deg,
+        #17434e,
+        #172638
+    );
+
+    color: var(--premium-accent);
+
+    box-shadow: inset 3px 0 var(--premium-accent);
+
+}
+
+.menu-icon {
+
+    color: #8eb8cb;
+
+    flex-shrink: 0;
+
+}
+
+.sidebar-link.active .menu-icon {
+
+    color: var(--premium-accent);
+
+}
+
+.sidebar-bottom {
+
+    padding-top: 15px;
+
+}
+
+
+/* ============================================
+   DASHBOARD CONTENT
+   ============================================ */
+
+body:has(.app-sidebar) > main {
+
+    max-width: none;
+
+    padding: 32px clamp(20px, 3vw, 52px);
+
+}
+
+.dashboard-topbar {
+
+    margin-bottom: 30px;
+
+    padding-bottom: 20px;
+
+    border-bottom: 1px solid #294057;
+
+}
+
+.dashboard-topbar h1 {
+
+    font-size: clamp(26px, 3vw, 38px);
+
+    letter-spacing: -1.2px;
+
+}
+
+.overview-banner {
+
+    min-height: 200px;
+
+    padding: 32px;
+
+    border: 1px solid #365b70;
+
+    border-radius: 24px;
+
+    background: linear-gradient(
+        115deg,
+        #183b4d,
+        #142235 55%,
+        #27213e
+    );
+
+    box-shadow: var(--premium-shadow);
+
+}
+
+.overview-banner h2 {
+
+    font-size: clamp(28px, 4vw, 43px);
+
+    letter-spacing: -1.4px;
+
+}
+
+.hero-mark {
+
+    border-color: #55ead866;
+
+    box-shadow: 0 0 50px #55ead820;
+
+    flex-shrink: 0;
+
+}
+
+
+/* ============================================
+   SHARED PREMIUM CARDS
+   ============================================ */
+
+.analytics-card,
+
+.analytics-chart,
+
+.workspace,
+
+.panel,
+
+.history-section,
+
+.profile-shell,
+
+.booking-panel,
+
+.booking-stat,
+
+.saved-vehicle-card,
+
+.recommendation-card {
+
+    background: linear-gradient(
+        145deg,
+        #162638,
+        #101b2b
+    );
+
+    border-color: var(--premium-border);
+
+    border-radius: 18px;
+
+    box-shadow: var(--premium-shadow);
+
+    min-width: 0;
+
+}
+
+.analytics-card,
+
+.booking-stat {
+
+    padding: 22px;
+
+    transition:
+
+        transform 0.2s,
+
+        border-color 0.2s;
+
+}
+
+.analytics-card:hover,
+
+.booking-stat:hover {
+
+    transform: translateY(-3px);
+
+    border-color: #4a8f9c;
+
+}
+
+.analytics-card h2,
+
+.booking-stat h2 {
+
+    font-weight: 750;
+
+    color: var(--premium-accent);
+
+    font-variant-numeric: tabular-nums;
+
+    overflow-wrap: anywhere;
+
+}
+
+.analytics-card p,
+
+.booking-stat p {
+
+    color: var(--premium-muted);
+
+}
+
+
+/* ============================================
+   MODULE NAVIGATION
+   ============================================ */
+
+.booking-header {
+
+    background: #101c2ddd;
+
+    border-bottom: 1px solid #365367;
+
+    position: sticky;
+
+    top: 0;
+
+    z-index: 100;
+
+    backdrop-filter: blur(16px);
+
+}
+
+.booking-header nav a {
+
+    padding: 9px 13px;
+
+    border-radius: 8px;
+
+    transition: 0.2s;
+
+}
+
+.booking-header nav a:hover,
+
+.booking-header nav a[aria-current="page"] {
+
+    color: var(--premium-accent);
+
+    background: #1a3a48;
+
+}
+
+.booking-container {
+
+    width: min(100%, 1500px);
+
+    margin: 0 auto;
+
+    padding: 40px 4%;
+
+}
+
+.booking-heading {
+
+    margin-bottom: 28px;
+
+}
+
+.booking-heading h1 {
+
+    font-size: clamp(30px, 4.2vw, 48px);
+
+    letter-spacing: -1.8px;
+
+}
+
+
+/* ============================================
+   FORM CONTROLS
+   ============================================ */
+
+.booking-form input:not([type="checkbox"]),
+
+.booking-form select {
+
+    min-height: 48px;
+
+    background: #0b1423;
+
+    border: 1px solid #354d63;
+
+    border-radius: 12px;
+
+    transition: border-color 0.2s;
+
+}
+
+.booking-form input[type="checkbox"] {
+
+    width: auto;
+
+    accent-color: var(--premium-accent);
+
+}
+
+input:focus-visible,
+
+select:focus-visible,
+
+button:focus-visible,
+
+a:focus-visible,
+
+summary:focus-visible {
+
+    outline: 2px solid #55ead8;
+
+    outline-offset: 3px;
+
+}
+
+.booking-primary,
+
+.primary-link {
+
+    border-radius: 12px;
+
+    background: linear-gradient(
+        110deg,
+        #6af1d6,
+        #28bfd5
+    );
+
+    box-shadow: 0 8px 30px #28bfd523;
+
+    font-weight: 750;
+
+}
+
+.booking-primary:not(:disabled):hover {
+
+    filter: brightness(1.1);
+
+}
+
+
+/* ============================================
+   TABLES / HISTORY
+   ============================================ */
+
+.booking-table,
+
+.history-table {
+
+    border-collapse: separate;
+
+    border-spacing: 0;
+
+}
+
+.booking-table th,
+
+.history-table th {
+
+    background: #1a3044;
+
+    color: #71ded9;
+
+    padding: 16px;
+
+    text-align: left;
+
+}
+
+.booking-table td,
+
+.history-table td {
+
+    border-bottom: 1px solid #293f53;
+
+    padding: 16px;
+
+}
+
+.booking-table tbody tr:hover,
+
+.history-table tbody tr:hover {
+
+    background: #193044;
+
+}
+
+
+/* ============================================
+   RESPONSIVE LAYOUT
+   ============================================ */
+
+@media (max-width: 1050px) {
+
+    .booking-columns {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .overview-banner {
+
+        padding: 24px;
+
+    }
+
+}
+
+@media (max-width: 720px) {
+
+    .app-sidebar {
+
+        position: static;
+
+        width: 100%;
+
+        gap: 14px;
+
+        padding: 16px;
+
+    }
+
+    .sidebar-menu {
+
+        display: flex;
+
+        overflow-x: auto;
+
+        overflow-y: hidden;
+
+        gap: 7px;
+
+        padding-bottom: 8px;
+
+    }
+
+    .sidebar-link {
+
+        flex-shrink: 0;
+
+        white-space: nowrap;
+
+    }
+
+    body:has(.app-sidebar) > main {
+
+        margin: 0;
+
+        padding: 18px 14px;
+
+    }
+
+    .booking-container {
+
+        padding: 25px 14px;
+
+    }
+
+    .booking-header {
+
+        padding: 16px;
+
+        position: static;
+
+    }
+
+    .booking-header nav {
+
+        gap: 4px;
+
+    }
+
+    .overview-banner {
+
+        min-height: 160px;
+
+    }
+
+    .hero-mark {
+
+        display: none;
+
+    }
+
+}
+
+@media (max-width: 480px) {
+
+    .analytics-grid,
+
+    .booking-stats {
+
+        grid-template-columns: 1fr;
+
+    }
+
+    .booking-panel,
+
+    .analytics-card,
+
+    .booking-stat {
+
+        padding: 18px;
+
+    }
+
+    .booking-heading h1 {
+
+        font-size: 30px;
+
+    }
+
+}
+
+
+/* REDUCED MOTION ACCESSIBILITY */
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+
+    *::before,
+
+    *::after {
+
+        animation: none !important;
+
+        transition: none !important;
+
+        scroll-behavior: auto !important;
+
+    }
+
+}

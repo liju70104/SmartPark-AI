@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | Intelligent Recommendations</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="booking-body">
+
+<header class="booking-header">
+
+    <div class="booking-brand">
+
+        Smart<span>Park</span>
+
+    </div>
+
+    <nav>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/parking-catalog">Find Parking</a>
+
+        <a href="/bookings">Bookings</a>
+
+    </nav>
+
+</header>
+
+
+<main class="booking-container">
+
+    <div class="booking-heading">
+
+        <p class="booking-caption">
+            INTELLIGENT DECISION SUPPORT
+        </p>
+
+        <h1>Find your best parking.</h1>
+
+        <p>
+            Parking ranked by distance, local availability
+            and estimated hourly price.
+        </p>
+
+    </div>
+
+
+    {% if error %}
+
+        <div class="booking-alert">
+
+            {{ error }}
+
+        </div>
+
+    {% endif %}
+
+
+    <section class="booking-panel">
+
+        <h2>Parking Preferences</h2>
+
+        <form method="POST" class="booking-form">
+
+            <input type="hidden"
+                   name="csrf_token"
+                   value="{{ csrf_token() }}">
+
+
+            <button type="button"
+                    id="detectLocation"
+                    class="booking-primary">
+
+                ◎ Use My Current Location
+
+            </button>
+
+            <p id="locationMessage" class="booking-note">
+
+                Use GPS or select a mapped reference location.
+
+            </p>
+
+
+            <label>Reference Parking Location (Optional)</label>
+
+            <select name="anchor" id="anchor">
+
+                <option value="">
+                    Use GPS / Manual Coordinates
+                </option>
+
+                {% for item in anchors %}
+
+                    <option value="{{ item.osm_url }}"
+
+                        {% if request.form.get("anchor") == item.osm_url %}
+
+                            selected
+
+                        {% endif %}>
+
+                        {{ item.name }} — {{ item.district }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <label>Latitude</label>
+
+            <input type="number"
+                   step="any"
+                   name="latitude"
+                   id="latitude"
+                   value="{{ request.form.get('latitude', '') }}">
+
+
+            <label>Longitude</label>
+
+            <input type="number"
+                   step="any"
+                   name="longitude"
+                   id="longitude"
+                   value="{{ request.form.get('longitude', '') }}">
+
+
+            <label>Search Radius</label>
+
+            <select name="radius">
+
+                {% for km in [1, 2, 5, 10, 25, 50] %}
+
+                    <option value="{{ km }}"
+
+                        {% if request.form.get('radius', '10') == km|string %}
+
+                            selected
+
+                        {% endif %}>
+
+                        {{ km }} km
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <label>Maximum Hourly Budget (INR)</label>
+
+            <input type="number"
+                   name="budget"
+                   min="1"
+                   max="100000"
+                   value="{{ request.form.get('budget', '100') }}"
+                   required>
+
+
+            <label>Vehicle Type</label>
+
+            <select name="vehicle_type">
+
+                {% for item in ["Car", "Bike", "SUV", "EV", "Other"] %}
+
+                    <option value="{{ item }}"
+
+                        {% if request.form.get("vehicle_type", "Car") == item %}
+
+                            selected
+
+                        {% endif %}>
+
+                        {{ item }}
+
+                    </option>
+
+                {% endfor %}
+
+            </select>
+
+
+            <button type="submit" class="booking-primary">
+
+                Find Best Parking
+
+            </button>
+
+        </form>
+
+    </section>
+
+
+    {% if searched %}
+
+        <section class="booking-panel booking-history">
+
+            <h2>Recommended Local Parking</h2>
+
+            <div class="recommendation-grid">
+
+                {% for parking in ranked %}
+
+                    <article class="recommendation-card">
+
+                        {% if loop.first %}
+
+                            <span class="recommendation-badge">
+
+                                ★ BEST MATCH
+
+                            </span>
+
+                        {% endif %}
+
+                        <h2>
+
+                            {{ parking.name or "Parking name not mapped" }}
+
+                        </h2>
+
+                        <p>
+
+                            {{ parking.district or "District unknown" }}
+
+                        </p>
+
+
+                        <div class="recommendation-score">
+
+                            {{ parking.score }}/100
+
+                        </div>
+
+                        <progress value="{{ parking.score }}"
+                                  max="100">
+
+                        </progress>
+
+
+                        <p>
+
+                            Distance:
+                            {{ parking.distance_km }} km
+
+                        </p>
+
+                        <p>
+
+                            Suitable local slots available:
+
+                            {{ parking.available_slots }}
+                            /
+                            {{ parking.suitable_slots }}
+
+                        </p>
+
+                        <p>
+
+                            Local prototype rate:
+                            ₹{{ parking.local_rate }}/hour
+
+                        </p>
+
+
+                        <div class="recommendation-explanation">
+
+                            <p>
+
+                                Distance Score:
+                                {{ parking.distance_score }}/45
+
+                            </p>
+
+                            <p>
+
+                                Availability Score:
+                                {{ parking.availability_score }}/35
+
+                            </p>
+
+                            <p>
+
+                                Price Score:
+                                {{ parking.price_score }}/20
+
+                            </p>
+
+                        </div>
+
+
+                        <p class="booking-note">
+
+                            Based on local prototype inventory.
+
+                            External operator availability unverified.
+
+                        </p>
+
+                        <a href="/bookings"
+                           class="pdf-button">
+
+                            Open Local Bookings
+
+                        </a>
+
+                    </article>
+
+                {% else %}
+
+                    <p>
+
+                        No eligible nearby local parking was found
+                        with connected inventory, suitable slots
+                        and a matching hourly budget.
+
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="booking-panel booking-history">
+
+            <h2>Other Nearby Mapped Parking</h2>
+
+            <p class="booking-note">
+
+                Listed by straight-line distance.
+                No combined score is assigned.
+
+            </p>
+
+            <div class="booking-table-wrapper">
+
+                <table class="booking-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Parking Name</th>
+
+                            <th>District</th>
+
+                            <th>Distance</th>
+
+                            <th>Ranking Status</th>
+
+                            <th>Map</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for parking in unranked %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{ parking.name or "Name not mapped" }}
+
+                                </td>
+
+                                <td>{{ parking.district }}</td>
+
+                                <td>{{ parking.distance_km }} km</td>
+
+                                <td>{{ parking.reason }}</td>
+
+                                <td>
+
+                                    {% if parking.osm_url and
+                                          parking.osm_url.startswith("https://www.openstreetmap.org/") %}
+
+                                        <a href="{{ parking.osm_url }}"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+
+                                            View Map
+
+                                        </a>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="5">
+
+                                    No additional mapped parking found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    {% endif %}
+
+</main>
+
+<script src="{{ url_for('static', filename='recommendations.js') }}">
+
+</script>
+
+</body>
+
+</html>

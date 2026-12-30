@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Secure Access</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+    <script
+        src="https://challenges.cloudflare.com/turnstile/v0/api.js"
+        async
+        defer>
+    </script>
+
+</head>
+
+<body class="auth-body">
+
+    <main class="auth-layout">
+
+        <!-- LEFT SIDE -->
+
+        <section class="auth-visual">
+
+            <div class="wordmark">
+
+                <span class="logo-mark">P</span>
+
+                <b>Smart<span>Park</span></b>
+
+            </div>
+
+            <div class="auth-message">
+
+                <span class="eyebrow">
+
+                    INTELLIGENT PARKING AUTOMATION
+
+                </span>
+
+                <h1>
+
+                    Parking.<br>
+                    Reimagined<span>.</span>
+
+                </h1>
+
+                <p>
+
+                    Discover parking, manage vehicles
+                    and automate parking operations
+                    through one secure platform.
+
+                </p>
+
+                <div class="security-features">
+
+                    <span>✓ Email verification</span>
+
+                    <span>✓ Protected sessions</span>
+
+                    <span>✓ Role-based access</span>
+
+                </div>
+
+            </div>
+
+            <!-- PARKING VISUAL -->
+
+            <div class="parking-art"
+                 aria-hidden="true">
+
+                <div class="deck">
+
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+
+                    <div class="lane"></div>
+
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+                    <i></i>
+
+                </div>
+
+            </div>
+
+            <p class="auth-caption">
+
+                SmartPark 5.0 · Secure Parking Automation
+
+            </p>
+
+        </section>
+
+
+        <!-- RIGHT SIDE -->
+
+        <section class="auth-form-side">
+
+            <div class="auth-form-card">
+
+                <div class="security-heading">
+
+                    <span class="security-indicator"></span>
+
+                    SECURE ACCESS
+
+                </div>
+
+                {% if mode == "admin" %}
+
+                    <h2>Administrator Login</h2>
+
+                    <p>
+                        Access the SmartPark management console.
+                    </p>
+
+                {% elif mode == "register" %}
+
+                    <h2>Create your account</h2>
+
+                    <p>
+                        Register and verify your email address.
+                    </p>
+
+                {% else %}
+
+                    <h2>Welcome back</h2>
+
+                    <p>
+                        Sign in to your SmartPark workspace.
+                    </p>
+
+                {% endif %}
+
+
+                <!-- LOGIN / REGISTER TABS -->
+
+                {% if mode != "admin" %}
+
+                    <div class="auth-tabs">
+
+                        <a
+                            href="/login"
+                            class="{% if mode == 'login' %}active{% endif %}"
+                        >
+
+                            Login
+
+                        </a>
+
+                        <a
+                            href="/register"
+                            class="{% if mode == 'register' %}active{% endif %}"
+                        >
+
+                            Register
+
+                        </a>
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- ERROR MESSAGE -->
+
+                {% if error %}
+
+                    <div class="form-error" role="alert">
+
+                        {{ error }}
+
+                    </div>
+
+                {% endif %}
+
+
+                <!-- AUTHENTICATION FORM -->
+
+                <form method="POST">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+
+                    <!-- REGISTRATION NAME -->
+
+                    {% if mode == "register" %}
+
+                        <label for="name">
+
+                            Full name
+
+                        </label>
+
+                        <input
+                            id="name"
+                            name="name"
+                            type="text"
+                            placeholder="Enter your full name"
+                            maxlength="80"
+                            autocomplete="name"
+                            required
+                        >
+
+                    {% endif %}
+
+
+                    <!-- EMAIL -->
+
+                    <label for="email">
+
+                        Email address
+
+                    </label>
+
+                    <input
+                        id="email"
+                        name="email"
+                        type="email"
+                        placeholder="Enter email address"
+                        autocomplete="email"
+                        maxlength="254"
+                        required
+                    >
+
+
+                    <!-- PASSWORD -->
+
+                    <label for="password">
+
+                        Password
+
+                    </label>
+
+                    <div class="password-row">
+
+                        <input
+                            id="password"
+                            name="password"
+                            type="password"
+                            maxlength="128"
+
+                            {% if mode == "register" %}
+
+                                minlength="10"
+
+                                autocomplete="new-password"
+
+                                placeholder="Create a strong password"
+
+                            {% else %}
+
+                                autocomplete="current-password"
+
+                                placeholder="Enter your password"
+
+                            {% endif %}
+
+                            required
+                        >
+
+                        <button
+                            type="button"
+                            id="togglePass"
+                            class="secondary"
+                            aria-label="Show password"
+                        >
+
+                            Show
+
+                        </button>
+
+                    </div>
+
+
+                    {% if mode == "register" %}
+
+                        <p class="password-hint">
+
+                            Minimum 10 characters.
+                            Use a unique password.
+
+                        </p>
+
+                    {% endif %}
+
+
+                    <!-- REAL CAPTCHA -->
+
+                    <div class="captcha-container">
+
+                        <label>Security verification</label>
+
+                        {% if site_key %}
+
+                            <div
+                                class="cf-turnstile"
+                                data-sitekey="{{ site_key }}"
+                                data-action="smartpark_auth"
+                                data-theme="dark"
+                                data-size="flexible"
+                            ></div>
+
+                        {% else %}
+
+                            <div class="form-error">
+
+                                CAPTCHA service is not configured.
+
+                            </div>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <!-- SUBMIT BUTTON -->
+
+                    <button
+                        type="submit"
+                        class="auth-submit"
+
+                        {% if not site_key %}
+
+                            disabled
+
+                        {% endif %}
+                    >
+
+                        {% if mode == "register" %}
+
+                            Register & Send OTP
+
+                        {% else %}
+
+                            Verify & Send OTP
+
+                        {% endif %}
+
+                        <span>→</span>
+
+                    </button>
+
+                </form>
+
+
+                <!-- FOOTER LINKS -->
+
+                <div class="auth-links">
+
+                    {% if mode == "admin" %}
+
+                        <a href="/login">
+
+                            Back to customer login
+
+                        </a>
+
+                    {% else %}
+
+                        <a href="/admin/login">
+
+                            Administrator access
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+                <div class="auth-security-note">
+
+                    Access is granted only after successful
+                    password and email OTP verification.
+
+                </div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- SHOW / HIDE PASSWORD -->
+
+    <script>
+
+        const toggle =
+            document.getElementById("togglePass");
+
+        toggle.onclick = function () {
+
+            const password =
+                document.getElementById("password");
+
+            password.type =
+                password.type === "password"
+                ? "text"
+                : "password";
+
+            this.textContent =
+                password.type === "password"
+                ? "Show"
+                : "Hide";
+
+            this.setAttribute(
+
+                "aria-label",
+
+                this.textContent + " password"
+
+            );
+
+        };
+
+    </script>
+
+</body>
+
+</html>

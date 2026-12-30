@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Email Verification</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+</head>
+
+<body class="auth-body">
+
+    <main class="otp-layout">
+
+        <div class="otp-card">
+
+            <div class="wordmark otp-brand">
+
+                <span class="logo-mark">P</span>
+
+                <b>Smart<span>Park</span></b>
+
+            </div>
+
+
+            <div class="otp-symbol">
+
+                <svg
+                    width="38"
+                    height="38"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="1.5"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                >
+
+                    <rect
+                        x="5"
+                        y="11"
+                        width="14"
+                        height="10"
+                        rx="2"
+                    ></rect>
+
+                    <path
+                        d="M8 11V7a4 4 0 0 1 8 0v4"
+                    ></path>
+
+                    <circle
+                        cx="12"
+                        cy="16"
+                        r="1"
+                    ></circle>
+
+                </svg>
+
+            </div>
+
+
+            <h1>Verify your email</h1>
+
+            <p class="otp-description">
+
+                Enter the 6-digit verification code
+                sent to your email address.
+
+            </p>
+
+
+            <div class="otp-email">
+
+                {{ email }}
+
+            </div>
+
+
+            {% if error %}
+
+                <div class="form-error" role="alert">
+
+                    {{ error }}
+
+                </div>
+
+            {% endif %}
+
+
+            <!-- OTP INPUT FORM -->
+
+            <form method="POST"
+                  action="/verify-otp">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <label for="otp">
+
+                    Verification code
+
+                </label>
+
+                <input
+                    id="otp"
+                    name="otp"
+                    type="text"
+                    class="otp-input"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    minlength="6"
+                    maxlength="6"
+                    placeholder="000000"
+                    required
+                    autofocus
+                >
+
+
+                <div class="otp-expiry">
+
+                    Code expires in
+
+                    <strong
+                        id="expiryTimer"
+                        data-seconds="{{ expiry }}"
+                    >
+
+                        --:--
+
+                    </strong>
+
+                </div>
+
+
+                <button
+                    type="submit"
+                    id="verifyButton"
+                    class="auth-submit"
+                >
+
+                    Verify & Continue
+
+                    <span>→</span>
+
+                </button>
+
+            </form>
+
+
+            <!-- RESEND OTP -->
+
+            <div class="resend-section">
+
+                <p>Didn't receive the email?</p>
+
+                <form method="POST"
+                      action="/resend-otp">
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <button
+                        type="submit"
+                        id="resendButton"
+                        class="secondary"
+                        data-seconds="{{ cooldown }}"
+                        disabled
+                    >
+
+                        Resend OTP
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <a href="/login"
+               class="back-login">
+
+                ← Back to login
+
+            </a>
+
+            <p class="auth-security-note">
+
+                Never share your verification code.
+                The code can only be used once.
+
+            </p>
+
+        </div>
+
+    </main>
+
+
+    <!-- OTP COUNTDOWN -->
+
+    <script>
+
+        const otpInput =
+            document.getElementById("otp");
+
+        const expiryTimer =
+            document.getElementById("expiryTimer");
+
+        const resendButton =
+            document.getElementById("resendButton");
+
+        const verifyButton =
+            document.getElementById("verifyButton");
+
+
+        otpInput.addEventListener("input", () => {
+
+            otpInput.value = otpInput.value
+
+                .replace(/[^0-9]/g, "")
+
+                .slice(0, 6);
+
+        });
+
+
+        const expiryDeadline =
+
+            Date.now()
+
+            + Number(expiryTimer.dataset.seconds) * 1000;
+
+
+        const resendDeadline =
+
+            Date.now()
+
+            + Number(resendButton.dataset.seconds) * 1000;
+
+
+        function updateTimers() {
+
+            const now = Date.now();
+
+
+            const remaining = Math.max(
+
+                0,
+
+                Math.ceil(
+                    (expiryDeadline - now) / 1000
+                )
+
+            );
+
+
+            const cooldown = Math.max(
+
+                0,
+
+                Math.ceil(
+                    (resendDeadline - now) / 1000
+                )
+
+            );
+
+
+            const minutes = Math.floor(
+                remaining / 60
+            );
+
+            const seconds = remaining % 60;
+
+
+            expiryTimer.textContent =
+
+                String(minutes).padStart(2, "0")
+
+                + ":"
+
+                + String(seconds).padStart(2, "0");
+
+
+            if (remaining <= 0) {
+
+                expiryTimer.textContent = "Expired";
+
+                verifyButton.disabled = true;
+
+                resendButton.disabled = true;
+
+                resendButton.textContent =
+                    "Start a new login";
+
+                return;
+
+            }
+
+
+            if (cooldown > 0) {
+
+                resendButton.disabled = true;
+
+                resendButton.textContent =
+                    `Resend OTP in ${cooldown}s`;
+
+            } else {
+
+                resendButton.disabled = false;
+
+                resendButton.textContent =
+                    "Resend OTP";
+
+            }
+
+        }
+
+        updateTimers();
+
+        setInterval(updateTimers, 1000);
+
+    </script>
+
+</body>
+
+</html>

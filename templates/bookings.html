@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | Bookings</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="booking-body">
+
+<header class="booking-header">
+
+    <div class="booking-brand">
+
+        Smart<span>Park</span>
+
+    </div>
+
+    <nav>
+
+        <a href="/">Dashboard</a>
+
+        <a href="/parking-catalog">Find Parking</a>
+
+        <a href="/bookings">Bookings</a>
+
+    </nav>
+
+</header>
+
+
+<main class="booking-container">
+
+    <div class="booking-heading">
+
+        <p class="booking-caption">
+            PARKING MANAGEMENT
+        </p>
+
+        <h1>Reserve your parking.</h1>
+
+        <p>
+            Discover and reserve locally managed parking slots.
+        </p>
+
+    </div>
+
+
+    {% for message in get_flashed_messages() %}
+
+        <div class="booking-alert">
+
+            {{ message }}
+
+        </div>
+
+    {% endfor %}
+
+
+    <div class="booking-stats">
+
+        <div class="booking-stat">
+
+            <p>Total Local Slots</p>
+
+            <h2>{{ slots | length }}</h2>
+
+        </div>
+
+        <div class="booking-stat">
+
+            <p>Available Slots</p>
+
+            <h2>{{ available_count }}</h2>
+
+        </div>
+
+        <div class="booking-stat">
+
+            <p>My Booking Records</p>
+
+            <h2>{{ bookings | length }}</h2>
+
+        </div>
+
+    </div>
+
+
+    <div class="booking-columns">
+
+        <section class="booking-panel">
+
+            <h2>Parking Slot Overview</h2>
+
+            <div class="booking-legend">
+
+                <span>🟢 Available</span>
+
+                <span>🔴 Occupied</span>
+
+                <span>🟡 Reserved</span>
+
+            </div>
+
+
+            <div class="booking-slot-grid">
+
+                {% for slot in slots %}
+
+                    <div class="booking-slot {{ slot.status }}">
+
+                        <strong>{{ slot.label }}</strong>
+
+                        <div class="booking-car">
+
+                            {% if slot.status == "occupied" %}
+
+                                🚘
+
+                            {% elif slot.status == "reserved" %}
+
+                                🔒
+
+                            {% else %}
+
+                                P
+
+                            {% endif %}
+
+                        </div>
+
+                        <small>{{ slot.location_name }}</small>
+
+                        <small>{{ slot.vehicle_type }}</small>
+
+                        <small>{{ slot.status | title }}</small>
+
+                    </div>
+
+                {% else %}
+
+                    <p>
+                        No locally managed slots have been added.
+                    </p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="booking-panel">
+
+            <h2>Create Reservation</h2>
+
+            <form method="POST"
+                  action="/bookings/create"
+                  class="booking-form">
+
+                <input type="hidden"
+                       name="csrf_token"
+                       value="{{ csrf_token() }}">
+
+
+                <label>Vehicle Registration Number</label>
+
+                <input type="text"
+                       name="vehicle_number" list="savedVehicleList"
+                       placeholder="Enter vehicle number"
+                       maxlength="18"
+                       required>
+
+
+                
+
+<datalist id="savedVehicleList">
+
+    {% for vehicle in saved_vehicles %}
+
+        <option value="{{ vehicle.vehicle_number }}">
+
+            {{ vehicle.nickname }} ? {{ vehicle.vehicle_type }}
+
+        </option>
+
+    {% endfor %}
+
+</datalist>
+
+<label>Select Parking Location & Slot</label>
+
+                <select name="slot_id" required>
+
+                    <option value="">
+                        Choose available parking
+                    </option>
+
+                    {% for slot in slots %}
+
+                        {% if slot.status == "available" %}
+
+                            <option value="{{ slot.id }}">
+
+                                {{ slot.location_name }}
+                                —
+                                {{ slot.label }}
+                                —
+                                {{ slot.vehicle_type }}
+                                —
+                                ₹{{ slot.hourly_rate }}/hr
+
+                            </option>
+
+                        {% endif %}
+
+                    {% endfor %}
+
+                </select>
+
+
+                <label>Expected Parking Duration</label>
+
+                <select name="duration" required>
+
+                    {% for hour in range(1, 25) %}
+
+                        <option value="{{ hour }}">
+
+                            {{ hour }} hour(s)
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <p class="booking-note">
+
+                    This reserves a local prototype slot
+                    immediately. No external parking reservation
+                    or real payment is made.
+
+                </p>
+
+
+                <button type="submit"
+                        class="booking-primary"
+
+                        {% if available_count == 0 %}
+                            disabled
+                        {% endif %}>
+
+                    Confirm Reservation
+
+                </button>
+
+            </form>
+
+        </section>
+
+    </div>
+
+
+    <section class="booking-panel booking-history">
+
+        <h2>My Booking History</h2>
+
+        <div class="booking-table-wrapper">
+
+            <table class="booking-table">
+
+                <thead>
+
+                    <tr>
+
+                        <th>Booking ID</th>
+
+                        <th>Parking</th>
+
+                        <th>Slot</th>
+
+                        <th>Vehicle</th>
+
+                        <th>Duration</th>
+
+                        <th>Estimated Bill</th>
+
+                        <th>Booked At (IST)</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+                <tbody>
+
+                    {% for booking in bookings %}
+
+                        <tr>
+
+                            <td>{{ booking.reference }}</td>
+
+                            <td>{{ booking.location_name }}</td>
+
+                            <td>{{ booking.slot_label }}</td>
+
+                            <td>{{ booking.vehicle_number }}</td>
+
+                            <td>
+                                {{ booking.duration_hours }} hr
+                            </td>
+
+                            <td>
+                                ₹{{ booking.estimated_amount }}
+                            </td>
+
+                            <td>{{ booking.booking_date }}</td>
+
+                            <td>{{ booking.status | replace("_", " ") | title }}</td>
+
+                            <td>
+
+                                
+
+
+{% if booking.status == "checked_in" %}
+
+    <a href="{{ url_for('booking_ticket',
+                       booking_id=booking.id) }}"
+
+       class="pdf-button">
+
+        View Exit Ticket
+
+    </a>
+
+{% endif %}
+
+
+
+    {% if booking.status == "completed"
+          and booking.billing_session_id %}
+
+        <p>
+
+            Final Bill: Rs. {{ booking.final_amount }}
+
+        </p>
+
+        <p>
+
+            {{ booking.payment_status | title }}
+
+        </p>
+
+        <a class="pdf-button"
+
+           href="/api/sessions/{{ booking.billing_session_id }}/pdf">
+
+            Download Invoice
+
+        </a>
+
+        <a class="pdf-button" href="/#sessions">
+
+            View Bill / Payment Simulation
+
+        </a>
+
+    {% endif %}
+
+    {% if booking.status == "reserved" %}
+
+
+
+    <a href="{{ url_for('booking_ticket', booking_id=booking.id) }}"
+
+       class="pdf-button">
+
+        View QR Ticket
+
+    </a>
+
+
+
+                                    <form method="POST"
+
+                                          action="/bookings/{{ booking.id }}/cancel">
+
+                                        <input type="hidden"
+                                               name="csrf_token"
+                                               value="{{ csrf_token() }}">
+
+                                        <button type="submit"
+                                                class="booking-cancel">
+
+                                            Cancel
+
+                                        </button>
+
+                                    </form>
+
+                                {% else %}
+
+                                    —
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% else %}
+
+                        <tr>
+
+                            <td colspan="9">
+
+                                No booking records yet.
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

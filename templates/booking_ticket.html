@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | Digital Parking Ticket</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='style.css') }}">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body class="ticket-body">
+
+    <main class="digital-ticket">
+
+        <div class="ticket-brand">
+
+            Smart<span>Park</span>
+
+        </div>
+
+        <div class="ticket-status">
+
+            ● {{ "VEHICLE CHECKED IN" if booking.status == "checked_in" else "RESERVATION CONFIRMED" }}
+
+        </div>
+
+        <h1>Digital Parking Pass</h1>
+
+        <p class="ticket-description">
+
+            Present this ticket for local parking verification.
+
+        </p>
+
+        <div class="ticket-qr">
+
+            <img src="{{ url_for('booking_qr',
+                                  booking_id=booking.id) }}"
+
+                 alt="Booking verification QR code">
+
+        </div>
+
+        <div class="ticket-reference">
+
+            {{ booking.reference }}
+
+        </div>
+
+        <div class="ticket-divider"></div>
+
+        <div class="ticket-details">
+
+            <div>
+
+                <small>Parking Location</small>
+
+                <strong>{{ booking.location_name }}</strong>
+
+            </div>
+
+            <div>
+
+                <small>Parking Address</small>
+
+                <strong>{{ booking.location_address }}</strong>
+
+            </div>
+
+            <div>
+
+                <small>Vehicle Number</small>
+
+                <strong>{{ booking.vehicle_number }}</strong>
+
+            </div>
+
+            <div>
+
+                <small>Reserved Slot</small>
+
+                <strong>{{ booking.slot_label }}</strong>
+
+            </div>
+
+            <div>
+
+                <small>Parking Duration</small>
+
+                <strong>
+
+                    {{ booking.duration_hours }} Hour(s)
+
+                </strong>
+
+            </div>
+
+            <div>
+
+                <small>Estimated Amount</small>
+
+                <strong>
+
+                    ₹{{ booking.estimated_amount }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <div class="ticket-notice">
+
+            Local software prototype only.
+            Not an external parking authorization.
+
+            Present this ticket to the administrator for entry or exit verification.
+
+        </div>
+
+        <a class="ticket-button"
+
+           href="{{ url_for('booking_qr',
+                           booking_id=booking.id) }}"
+
+           download="SmartPark-QR.png">
+
+            Download QR Code
+
+        </a>
+
+        <a class="ticket-back" href="/bookings">
+
+            ← Back to My Bookings
+
+        </a>
+
+    </main>
+
+</body>
+</html>

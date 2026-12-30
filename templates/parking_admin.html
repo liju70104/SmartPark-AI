@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Parking Management</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+</head>
+
+<body>
+
+    <!-- ==================================
+         ADMIN SIDEBAR
+    =================================== -->
+
+    <header class="app-sidebar">
+
+        <div class="wordmark">
+
+            <span class="logo-mark">P</span>
+
+            <b>Smart<span>Park</span></b>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/admin/dashboard"
+               class="sidebar-link">
+
+                <span class="menu-icon">▦</span>
+
+                Admin Dashboard
+
+            </a>
+
+            <a href="/admin/dashboard#userManagement"
+               class="sidebar-link">
+
+                <span class="menu-icon">◉</span>
+
+                User Management
+
+            </a>
+
+            <a href="/admin/parking"
+               class="sidebar-link active">
+
+                <span class="menu-icon">P</span>
+
+                Parking Management
+
+            </a>
+
+            <a href="/#explore"
+               class="sidebar-link">
+
+                <span class="menu-icon">⌖</span>
+
+                Find Parking
+
+            </a>
+
+            <a href="/#sessions"
+               class="sidebar-link">
+
+                <span class="menu-icon">↔</span>
+
+                Parking Sessions
+
+            </a>
+
+            <a href="/admin/dashboard#auditLogs"
+               class="sidebar-link">
+
+                Audit Logs
+
+            </a>
+
+            <a href="/#profile"
+               class="sidebar-link">
+
+                My Profile
+
+            </a>
+
+        </nav>
+
+        <div class="sidebar-bottom">
+
+            <span class="tag">
+
+                <i></i>
+
+                Administrator
+
+            </span>
+
+            <form method="POST" action="/logout">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit"
+                        class="logout">
+
+                    Sign out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- ==================================
+         MAIN PARKING MANAGEMENT
+    =================================== -->
+
+    <main>
+
+        <div class="dashboard-topbar">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    SMARTPARK / PARKING CONTROL
+
+                </p>
+
+                <h1>Parking Management</h1>
+
+            </div>
+
+            <a class="avatar" href="/#profile">
+
+                {{ g.user.name[0] | upper }}
+
+            </a>
+
+        </div>
+
+
+        <!-- PAGE BANNER -->
+
+        <div class="overview-banner">
+
+            <div>
+
+                <h2>Parking Control Center</h2>
+
+                <p>
+
+                    Manage local parking locations,
+                    slot inventory and availability.
+
+                </p>
+
+                <span class="availability-badge">
+
+                    Local prototype inventory
+
+                </span>
+
+            </div>
+
+            <div class="hero-mark">
+
+                P
+
+            </div>
+
+        </div>
+
+
+        <!-- NOTIFICATIONS -->
+
+        {% with messages = get_flashed_messages(
+
+            with_categories=true
+
+        ) %}
+
+            {% for category, message in messages %}
+
+                <div class="admin-message {{ category }}"
+                     role="status">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- =================================
+             ADD PARKING LOCATION
+        ================================== -->
+
+        <section class="parking-admin-grid">
+
+            <div class="history-section">
+
+                <h2>Add Parking Location</h2>
+
+                <p>
+
+                    Enter an authorized or prototype
+                    parking location.
+
+                </p>
+
+                <form
+                    method="POST"
+                    action="/admin/parking/add"
+                >
+
+                    <input
+                        type="hidden"
+                        name="csrf_token"
+                        value="{{ csrf_token() }}"
+                    >
+
+                    <label for="parkingName">
+
+                        Parking Name
+
+                    </label>
+
+                    <input
+                        id="parkingName"
+                        name="name"
+                        maxlength="120"
+                        placeholder="Enter parking area name"
+                        required
+                    >
+
+                    <label for="parkingAddress">
+
+                        Location Address
+
+                    </label>
+
+                    <input
+                        id="parkingAddress"
+                        name="address"
+                        maxlength="300"
+                        placeholder="Enter complete address"
+                        required
+                    >
+
+                    <label for="osmUrl">
+
+                        OpenStreetMap Location URL
+                        (Optional)
+
+                    </label>
+
+                    <input
+                        id="osmUrl"
+                        type="url"
+                        name="osm_url"
+                        placeholder="OpenStreetMap object URL"
+                        maxlength="150"
+                    >
+
+                    <label for="parkingRate">
+
+                        Prototype Hourly Rate (INR)
+
+                    </label>
+
+                    <input
+                        id="parkingRate"
+                        type="number"
+                        name="rate"
+                        min="0"
+                        max="100000"
+                        required
+                    >
+
+                    <button
+                        type="submit"
+                        class="auth-submit"
+                    >
+
+                        Add Parking Location
+
+                    </button>
+
+                </form>
+
+            </div>
+
+
+            <!-- EXISTING LOCATIONS -->
+
+            <div class="history-section">
+
+                <h2>Parking Locations</h2>
+
+                <p>
+
+                    Select a location to manage its slots.
+
+                </p>
+
+                <div class="location-list">
+
+                    {% for location in locations %}
+
+                        <a
+                            href="/admin/parking?location={{ location.id }}"
+                            class="managed-location-card
+
+                                {% if selected and selected.id == location.id %}
+
+                                    selected-location
+
+                                {% endif %}"
+                        >
+
+                            <h3>
+
+                                {{ location.name }}
+
+                            </h3>
+
+                            <p>
+
+                                {{ location.address }}
+
+                            </p>
+
+                            <div class="location-rate">
+
+                                ₹{{ location.hourly_rate }}/hour
+
+                                <span>Prototype rate</span>
+
+                            </div>
+
+                            <div class="location-counts">
+
+                                <span>
+
+                                    Total: {{ location.total_slots }}
+
+                                </span>
+
+                                <span class="available-text">
+
+                                    Available: {{ location.available }}
+
+                                </span>
+
+                                <span class="occupied-text">
+
+                                    Occupied: {{ location.occupied }}
+
+                                </span>
+
+                                <span class="reserved-text">
+
+                                    Reserved: {{ location.reserved }}
+
+                                </span>
+
+                            </div>
+
+                        </a>
+
+                    {% else %}
+
+                        <div class="empty-state">
+
+                            No parking locations added yet.
+
+                        </div>
+
+                    {% endfor %}
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =================================
+             SELECTED PARKING LOCATION
+        ================================== -->
+
+        {% if selected %}
+
+            <section class="history-section admin-section">
+
+                <div class="history-heading">
+
+                    <div>
+
+                        <p class="eyebrow">
+
+                            SELECTED PARKING LOCATION
+
+                        </p>
+
+                        <h2>
+
+                            {{ selected.name }}
+
+                        </h2>
+
+                        <p>
+
+                            {{ selected.address }}
+
+                        </p>
+
+                    </div>
+
+                    {% if selected.osm_url %}
+
+                        <a
+                            href="{{ selected.osm_url }}"
+                            class="secondary location-action"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                        >
+
+                            View on OpenStreetMap
+
+                        </a>
+
+                    {% endif %}
+
+                </div>
+
+
+                <!-- SLOT STATISTICS -->
+
+                <div class="parking-stat-grid">
+
+                    <div class="analytics-card">
+
+                        <p>Total Slots</p>
+
+                        <h2>{{ slots | length }}</h2>
+
+                    </div>
+
+                    <div class="analytics-card">
+
+                        <p>Available</p>
+
+                        <h2 class="available-text">
+
+                            {{
+                                slots
+                                | selectattr("status", "equalto", "available")
+                                | list
+                                | length
+                            }}
+
+                        </h2>
+
+                    </div>
+
+                    <div class="analytics-card">
+
+                        <p>Occupied</p>
+
+                        <h2 class="occupied-text">
+
+                            {{
+                                slots
+                                | selectattr("status", "equalto", "occupied")
+                                | list
+                                | length
+                            }}
+
+                        </h2>
+
+                    </div>
+
+                    <div class="analytics-card">
+
+                        <p>Reserved</p>
+
+                        <h2 class="reserved-text">
+
+                            {{
+                                slots
+                                | selectattr("status", "equalto", "reserved")
+                                | list
+                                | length
+                            }}
+
+                        </h2>
+
+                    </div>
+
+                </div>
+
+
+                <!-- ADD MULTIPLE PARKING SLOTS -->
+
+                <div class="slot-creation-panel">
+
+                    <h3>Create Parking Slots</h3>
+
+                    <form
+
+                        method="POST"
+
+                        action="/admin/parking/{{ selected.id }}/slots"
+
+                        class="slot-creation-form"
+
+                    >
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <div>
+
+                            <label for="prefix">
+
+                                Row Prefix
+
+                            </label>
+
+                            <input
+                                id="prefix"
+                                name="prefix"
+                                placeholder="A"
+                                pattern="[A-Za-z]{1,4}"
+                                maxlength="4"
+                                required
+                            >
+
+                        </div>
+
+                        <div>
+
+                            <label for="start">
+
+                                Start Number
+
+                            </label>
+
+                            <input
+                                id="start"
+                                type="number"
+                                name="start"
+                                value="1"
+                                min="1"
+                                max="10000"
+                                required
+                            >
+
+                        </div>
+
+                        <div>
+
+                            <label for="count">
+
+                                Slot Count
+
+                            </label>
+
+                            <input
+                                id="count"
+                                type="number"
+                                name="count"
+                                min="1"
+                                max="100"
+                                required
+                            >
+
+                        </div>
+
+                        <div>
+
+                            <label for="slotVehicle">
+
+                                Vehicle Type
+
+                            </label>
+
+                            <select
+                                name="vehicle_type"
+                                id="slotVehicle"
+                            >
+
+                                <option>Car</option>
+
+                                <option>Bike</option>
+
+                                <option>SUV</option>
+
+                                <option>EV</option>
+
+                                <option>Other</option>
+
+                            </select>
+
+                        </div>
+
+                        <button type="submit">
+
+                            Create Slots
+
+                        </button>
+
+                    </form>
+
+                </div>
+
+
+                <!-- =================================
+                     INTERACTIVE PARKING GRID
+                ================================== -->
+
+                <div class="parking-grid-heading">
+
+                    <div>
+
+                        <h2>Parking Slot Layout</h2>
+
+                        <p>
+
+                            Select a slot to update its
+                            local inventory status.
+
+                        </p>
+
+                    </div>
+
+                    <div class="slot-legend">
+
+                        <span>
+
+                            <i class="available-dot"></i>
+
+                            Available
+
+                        </span>
+
+                        <span>
+
+                            <i class="occupied-dot"></i>
+
+                            Occupied
+
+                        </span>
+
+                        <span>
+
+                            <i class="reserved-dot"></i>
+
+                            Reserved
+
+                        </span>
+
+                    </div>
+
+                </div>
+
+
+                <div class="parking-slot-grid">
+
+                    {% for slot in slots %}
+
+                        <button
+
+                            type="button"
+
+                            class="parking-slot {{ slot.status }}"
+
+                            data-id="{{ slot.id }}"
+
+                            data-label="{{ slot.label }}"
+
+                            data-status="{{ slot.status }}"
+
+                            data-vehicle="{{ slot.vehicle_type }}"
+
+                            aria-pressed="false"
+
+                        >
+
+                            <strong>
+
+                                {{ slot.label }}
+
+                            </strong>
+
+                            <svg
+
+                                width="34"
+
+                                height="34"
+
+                                viewBox="0 0 24 24"
+
+                                fill="none"
+
+                                stroke="currentColor"
+
+                                stroke-width="1.5"
+
+                                stroke-linecap="round"
+
+                                stroke-linejoin="round"
+
+                                aria-hidden="true"
+
+                            >
+
+                                {% if slot.status == "occupied" %}
+
+                                    <rect
+                                        x="6"
+                                        y="3"
+                                        width="12"
+                                        height="18"
+                                        rx="4"
+                                    ></rect>
+
+                                    <path
+                                        d="M8 8h8M8 16h8"
+                                    ></path>
+
+                                {% elif slot.status == "reserved" %}
+
+                                    <rect
+                                        x="5"
+                                        y="11"
+                                        width="14"
+                                        height="10"
+                                        rx="2"
+                                    ></rect>
+
+                                    <path
+                                        d="M8 11V7a4 4 0 0 1 8 0v4"
+                                    ></path>
+
+                                {% else %}
+
+                                    <rect
+                                        x="4"
+                                        y="4"
+                                        width="16"
+                                        height="16"
+                                        rx="3"
+                                    ></rect>
+
+                                    <path
+                                        d="M10 17V7h4a3 3 0 0 1 0 6h-4"
+                                    ></path>
+
+                                {% endif %}
+
+                            </svg>
+
+                            <small>
+
+                                {{ slot.vehicle_type }}
+
+                            </small>
+
+                            <span>
+
+                                {{ slot.status | capitalize }}
+
+                            </span>
+
+                        </button>
+
+                    {% else %}
+
+                        <p class="empty-state">
+
+                            Create slots to populate
+                            the parking layout.
+
+                        </p>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <!-- SELECT SLOT AND UPDATE STATUS -->
+
+                <div id="slotControl"
+                     class="slot-control-panel"
+                     hidden>
+
+                    <h3 id="selectedSlotName">
+
+                        Selected Slot
+
+                    </h3>
+
+                    <p id="selectedSlotDetails"></p>
+
+                    <form id="slotStatusForm"
+                          method="POST">
+
+                        <input
+                            type="hidden"
+                            name="csrf_token"
+                            value="{{ csrf_token() }}"
+                        >
+
+                        <label for="newSlotStatus">
+
+                            Change Slot Status
+
+                        </label>
+
+                        <select
+                            name="status"
+                            id="newSlotStatus"
+                        >
+
+                            <option value="available">
+
+                                Available
+
+                            </option>
+
+                            <option value="occupied">
+
+                                Occupied
+
+                            </option>
+
+                            <option value="reserved">
+
+                                Reserved
+
+                            </option>
+
+                        </select>
+
+                        <button
+                            type="submit"
+                            class="auth-submit"
+                        >
+
+                            Update Slot Status
+
+                        </button>
+
+                    </form>
+
+                    <p class="info-text">
+
+                        This changes local prototype
+                        inventory only. It does not
+                        reserve a real parking space.
+
+                    </p>
+
+                </div>
+
+            </section>
+
+        {% endif %}
+
+    </main>
+
+    <footer>
+
+        SmartPark · Local Parking Inventory ·
+        No external occupancy feed
+
+    </footer>
+
+
+    <!-- =================================
+         INTERACTIVE SLOT SELECTION
+    ================================== -->
+
+    <script>
+
+        const slotButtons =
+            document.querySelectorAll(".parking-slot");
+
+        slotButtons.forEach(button => {
+
+            button.addEventListener("click", () => {
+
+                slotButtons.forEach(item => {
+
+                    item.classList.remove(
+                        "selected-slot"
+                    );
+
+                    item.setAttribute(
+                        "aria-pressed", "false"
+                    );
+
+                });
+
+                button.classList.add(
+                    "selected-slot"
+                );
+
+                button.setAttribute(
+                    "aria-pressed", "true"
+                );
+
+                document.getElementById(
+                    "slotControl"
+                ).hidden = false;
+
+                document.getElementById(
+                    "selectedSlotName"
+                ).textContent =
+
+                    "Selected Slot: " + button.dataset.label;
+
+                document.getElementById(
+                    "selectedSlotDetails"
+                ).textContent =
+
+                    button.dataset.vehicle
+
+                    + " · "
+
+                    + button.dataset.status;
+
+
+                document.getElementById(
+                    "newSlotStatus"
+                ).value = button.dataset.status;
+
+
+                document.getElementById(
+                    "slotStatusForm"
+                ).action =
+
+                    "/admin/slots/"
+
+                    + button.dataset.id
+
+                    + "/status";
+
+            });
+
+        });
+
+    </script>
+
+</body>
+
+</html>
