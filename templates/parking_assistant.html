@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Intelligent Assistant</title>
+
+    <link rel="stylesheet" href="/static/style.css">
+
+    <link rel="stylesheet" href="/static/assistant.css">
+
+    <link rel="stylesheet" href="/static/theme.css">
+
+    <script src="/static/theme.js"></script>
+
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+</head>
+
+<body>
+
+    <header class="assistant-navbar">
+
+        <h2>Smart<span>Park</span></h2>
+
+        <a href="/">Back to Dashboard</a>
+
+    </header>
+
+
+    <main class="assistant-container">
+
+
+        <section class="assistant-panel">
+
+
+            <div class="assistant-header">
+
+                <div class="assistant-avatar">
+
+                    <svg
+
+                        viewBox="0 0 24 24"
+
+                        fill="none"
+
+                        stroke="currentColor"
+
+                        stroke-width="1.7"
+
+                        aria-hidden="true"
+
+                    >
+
+                        <rect x="4" y="7"
+
+                              width="16" height="13"
+
+                              rx="3"/>
+
+                        <path d="M12 7V3M9 3h6"/>
+
+                        <circle cx="9" cy="12" r="1"/>
+
+                        <circle cx="15" cy="12" r="1"/>
+
+                        <path d="M9 16h6M2 11v5M22 11v5"/>
+
+                    </svg>
+
+                </div>
+
+
+                <div>
+
+                    <h2>SmartPark Assistant</h2>
+
+                    <p>Rule-based parking guidance</p>
+
+                </div>
+
+
+                <span class="assistant-status">
+
+                    LOCAL DATABASE
+
+                </span>
+
+            </div>
+
+
+
+            <div class="assistant-chat">
+
+
+                <div class="assistant-response">
+
+                    Welcome to SmartPark.
+
+                    How can I help you with your parking today?
+
+                </div>
+
+
+                {% if question %}
+
+                <div class="assistant-user-message">
+
+                    {{ question }}
+
+                </div>
+
+
+                <div class="assistant-response">
+
+                    {{ answer }}
+
+                </div>
+
+
+                {% for record in records %}
+
+                <div class="assistant-data-card">
+
+                    {% for key in record.keys() %}
+
+                    <div>
+
+                        <span>
+
+                            {{ key.replace("_", " ").title() }}
+
+                        </span>
+
+                        <strong>
+
+                            {{ record[key] }}
+
+                        </strong>
+
+                    </div>
+
+                    {% endfor %}
+
+                </div>
+
+                {% endfor %}
+
+
+                {% if action %}
+
+                <a
+
+                    class="assistant-action"
+
+                    href="{{ action[0] }}"
+
+                >
+
+                    {{ action[1] }}
+
+                </a>
+
+                {% endif %}
+
+
+                {% endif %}
+
+            </div>
+
+
+
+            <form method="POST">
+
+                <input
+
+                    type="hidden"
+
+                    name="csrf_token"
+
+                    value="{{ csrf_token() }}"
+
+                >
+
+
+                <div class="assistant-quick-actions">
+
+                    <button
+
+                        name="quick"
+
+                        value="Available slots"
+
+                        type="submit"
+
+                    >
+
+                        Available Slots
+
+                    </button>
+
+
+                    <button
+
+                        name="quick"
+
+                        value="EV parking"
+
+                        type="submit"
+
+                    >
+
+                        EV Parking
+
+                    </button>
+
+
+                    <button
+
+                        name="quick"
+
+                        value="My bookings"
+
+                        type="submit"
+
+                    >
+
+                        My Bookings
+
+                    </button>
+
+
+                    <button
+
+                        name="quick"
+
+                        value="Nearby parking"
+
+                        type="submit"
+
+                    >
+
+                        Nearby Parking
+
+                    </button>
+
+
+                    <button
+
+                        name="quick"
+
+                        value="Billing help"
+
+                        type="submit"
+
+                    >
+
+                        Billing Help
+
+                    </button>
+
+                </div>
+
+
+                <div class="assistant-input-row">
+
+                    <input
+
+                        name="question"
+
+                        type="text"
+
+                        maxlength="300"
+
+                        placeholder="Ask about parking..."
+
+                        autocomplete="off"
+
+                    >
+
+
+                    <button type="submit">
+
+                        Send
+
+                    </button>
+
+                </div>
+
+            </form>
+
+
+            <p class="assistant-disclaimer">
+
+                Responses use predefined rules and local database
+                records. External operator availability is
+                not connected.
+
+            </p>
+
+
+        </section>
+
+    </main>
+
+</body>
+
+</html>

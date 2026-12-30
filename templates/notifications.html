@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Notifications</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+    <link rel="stylesheet"
+          href="/static/notifications.css">
+
+
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/theme-contrast.js" defer></script>
+
+<link rel="stylesheet" href="/static/language.css">
+<script src="/static/language.js"></script>
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+</head>
+
+<body>
+
+    <header class="notification-navbar">
+
+        <h2>Smart<span>Park</span></h2>
+
+        <a href="/">
+
+            Back to Dashboard
+
+        </a>
+
+    </header>
+
+
+    <main class="notification-container">
+
+        <div class="notification-heading">
+
+            <div>
+
+                <h1>Notifications</h1>
+
+                <p>
+                    Stay updated with your parking activity.
+                </p>
+
+            </div>
+
+            <span class="notification-count">
+
+                {{ alerts | length }} updates
+
+            </span>
+
+        </div>
+
+
+        <div class="notification-refresh">
+
+            Refreshes automatically every 30 seconds
+            while this page is visible.
+
+        </div>
+
+
+        {% for alert in alerts %}
+
+        <article class="notification-card {{ alert.type }}">
+
+            <div class="notification-icon">
+
+                <svg
+
+                    xmlns="http://www.w3.org/2000/svg"
+
+                    width="26"
+
+                    height="26"
+
+                    viewBox="0 0 24 24"
+
+                    fill="none"
+
+                    stroke="currentColor"
+
+                    stroke-width="1.8"
+
+                    stroke-linecap="round"
+
+                >
+
+                    {% if alert.type == "success" %}
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="m8 12 3 3 5-6"/>
+
+                    {% elif alert.type == "warning" %}
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="M12 7v6M12 17h.01"/>
+
+                    {% elif alert.type == "danger" %}
+
+                    <circle cx="12" cy="12" r="9"/>
+
+                    <path d="m9 9 6 6M15 9l-6 6"/>
+
+                    {% else %}
+
+                    <path d="M18 8a6 6 0 0 0-12 0
+                             c0 7-3 7-3 9h18
+                             c0-2-3-2-3-9"/>
+
+                    <path d="M10 21h4"/>
+
+                    {% endif %}
+
+                </svg>
+
+            </div>
+
+
+            <div class="notification-content">
+
+                <h3>{{ alert.title }}</h3>
+
+                <p>{{ alert.message }}</p>
+
+
+                <div class="notification-details">
+
+                    <span>{{ alert.location }}</span>
+
+                    <span>Slot: {{ alert.slot }}</span>
+
+                    <span>{{ alert.vehicle }}</span>
+
+                    <span>{{ alert.reference }}</span>
+
+                </div>
+
+            </div>
+
+        </article>
+
+
+        {% else %}
+
+        <div class="notification-empty">
+
+            <h2>No notifications yet</h2>
+
+            <p>
+
+                Booking and parking updates will
+                appear here.
+
+            </p>
+
+            <a href="/bookings">
+
+                View My Bookings
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+
+        <footer class="notification-footer">
+
+            Notifications are generated from your
+            latest 50 local booking records.
+
+        </footer>
+
+    </main>
+
+
+    <script>
+
+        setInterval(() => {
+
+            if (document.visibilityState === "visible") {
+
+                window.location.reload();
+
+            }
+
+        }, 30000);
+
+    </script>
+
+</body>
+
+</html>

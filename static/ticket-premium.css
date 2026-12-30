@@ -1,0 +1,713 @@
+/* =====================================
+   SMARTPARK PREMIUM DIGITAL TICKET
+===================================== */
+
+.sp-digital-ticket-page {
+
+    background: radial-gradient(
+
+        ellipse at top,
+
+        #163345,
+
+        #0b1320 65%
+
+    );
+
+    min-height: 100vh;
+
+}
+
+
+.sp-digital-ticket-page main {
+
+    max-width: 850px;
+
+    margin: 35px auto;
+
+    padding: 20px;
+
+    box-sizing: border-box;
+
+}
+
+
+.sp-digital-ticket-page :is(
+
+    .ticket,
+
+    .ticket-card,
+
+    .booking-ticket,
+
+    .ticket-container,
+
+    .parking-ticket
+
+) {
+
+    border: 1px solid #35556b;
+
+    border-radius: 25px;
+
+    background: linear-gradient(
+
+        145deg,
+
+        #172b40,
+
+        #0d1928
+
+    );
+
+    box-shadow:
+
+        0 20px 60px #0004;
+
+}
+
+
+.sp-digital-ticket-page img[src*="/qr"] {
+
+    display: block;
+
+    width: 220px;
+
+    max-width: 100%;
+
+    height: auto;
+
+    background: #ffffff;
+
+    padding: 16px;
+
+    box-sizing: border-box;
+
+    border-radius: 10px;
+
+    margin: 20px auto;
+
+    image-rendering: pixelated;
+
+}
+
+
+.sp-ticket-actions {
+
+    display: flex;
+
+    justify-content: center;
+
+    flex-wrap: wrap;
+
+    gap: 12px;
+
+    margin: 20px auto;
+
+}
+
+
+.sp-ticket-print,
+
+.sp-ticket-back {
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    border-radius: 12px;
+
+    padding: 13px 20px;
+
+    text-decoration: none;
+
+    font-weight: 600;
+
+    font-size: 14px;
+
+    cursor: pointer;
+
+}
+
+
+.sp-ticket-print {
+
+    background: linear-gradient(
+
+        90deg,
+
+        #55e6df,
+
+        #2ebacc
+
+    );
+
+    color: #0b2938;
+
+    border: none;
+
+}
+
+
+.sp-ticket-back {
+
+    background: #172b40;
+
+    color: #55e6df;
+
+    border: 1px solid #3c6175;
+
+}
+
+
+.sp-ticket-print svg,
+
+.sp-ticket-back svg {
+
+    width: 20px;
+
+    height: 20px;
+
+}
+
+
+/* LIGHT THEME */
+
+html[data-sp-theme="light"]
+.sp-digital-ticket-page {
+
+    background: #edf3f9;
+
+}
+
+
+html[data-sp-theme="light"]
+.sp-digital-ticket-page :is(
+
+    .ticket,
+
+    .ticket-card,
+
+    .booking-ticket,
+
+    .ticket-container,
+
+    .parking-ticket
+
+) {
+
+    background: #ffffff;
+
+    color: #16344d;
+
+    border-color: #d5e1ed;
+
+}
+
+
+/* PRINT VERSION */
+
+@page {
+
+    size: A5 portrait;
+
+    margin: 10mm;
+
+}
+
+
+@media print {
+
+    html,
+
+    body {
+
+        background: #ffffff !important;
+
+        color: #102b3b !important;
+
+    }
+
+
+    nav,
+
+    .sp-ticket-actions,
+
+    .sp-theme-toggle,
+
+    .sp-language-toggle,
+
+    .sp-floating-assistant,
+
+    button {
+
+        display: none !important;
+
+    }
+
+
+    .sp-digital-ticket-page main {
+
+        width: 100%;
+
+        max-width: none;
+
+        margin: 0;
+
+        padding: 0;
+
+    }
+
+
+    .sp-digital-ticket-page :is(
+
+        .ticket,
+
+        .ticket-card,
+
+        .booking-ticket,
+
+        .ticket-container,
+
+        .parking-ticket
+
+    ) {
+
+        background: #ffffff !important;
+
+        color: #102b3b !important;
+
+        box-shadow: none !important;
+
+        border: 1px solid #d5e1ed !important;
+
+        break-inside: avoid;
+
+    }
+
+
+    .sp-digital-ticket-page :is(
+
+        h1, h2, h3, h4,
+
+        p, small, strong, span, td, th
+
+    ) {
+
+        color: #102b3b !important;
+
+        text-shadow: none !important;
+
+    }
+
+
+    img {
+
+        max-width: 100%;
+
+        break-inside: avoid;
+
+    }
+
+}
+
+/* ===================================
+   SINGLE PAGE PARKING PASS PDF
+=================================== */
+
+@page {
+
+    size: A4 portrait;
+
+    margin: 12mm;
+
+}
+
+
+@media print {
+
+    html,
+    body {
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+
+        min-height: 0 !important;
+
+        height: auto !important;
+
+        background: #ffffff !important;
+
+    }
+
+
+    .sp-digital-ticket-page main {
+
+        display: block !important;
+
+        width: 100% !important;
+
+        max-width: 170mm !important;
+
+        margin: 0 auto !important;
+
+        padding: 0 !important;
+
+    }
+
+
+    .sp-digital-ticket-page :is(
+
+        .ticket,
+
+        .ticket-card,
+
+        .ticket-container,
+
+        .booking-ticket,
+
+        .parking-ticket
+
+    ) {
+
+        max-width: 170mm !important;
+
+        padding: 20px !important;
+
+        margin: 0 auto !important;
+
+        box-sizing: border-box !important;
+
+        background: #ffffff !important;
+
+        border: 1px solid #b5c6d6 !important;
+
+        box-shadow: none !important;
+
+        break-inside: avoid;
+
+    }
+
+
+    .sp-digital-ticket-page h1 {
+
+        font-size: 23px !important;
+
+        margin: 12px 0 !important;
+
+    }
+
+
+    .sp-digital-ticket-page h2 {
+
+        font-size: 18px !important;
+
+        margin: 10px 0 !important;
+
+    }
+
+
+    .sp-digital-ticket-page p {
+
+        font-size: 12px !important;
+
+        line-height: 1.5 !important;
+
+        margin: 8px 0 !important;
+
+    }
+
+
+    .sp-digital-ticket-page img[src*="/qr"] {
+
+        width: 160px !important;
+
+        height: auto !important;
+
+        padding: 10px !important;
+
+        margin: 12px auto !important;
+
+        background: #ffffff !important;
+
+        box-shadow: none !important;
+
+        image-rendering: pixelated;
+
+    }
+
+
+    .sp-digital-ticket-page :is(
+
+        .sp-ticket-actions,
+
+        .ticket-actions,
+
+        .sp-theme-toggle,
+
+        .sp-language-toggle,
+
+        .sp-floating-assistant
+
+    ) {
+
+        display: none !important;
+
+    }
+
+
+    .sp-digital-ticket-page a[href="/bookings"],
+
+    .sp-digital-ticket-page a[href$="/qr"] {
+
+        display: none !important;
+
+    }
+
+}
+/* ===================================
+   PROFESSIONAL PRINT ALIGNMENT
+=================================== */
+
+@page {
+
+    size: A4 portrait;
+
+    margin: 15mm;
+
+}
+
+
+@media print {
+
+    * {
+
+        box-shadow: none !important;
+
+        text-shadow: none !important;
+
+    }
+
+
+    html,
+    body {
+
+        display: block !important;
+
+        width: 100% !important;
+
+        height: auto !important;
+
+        min-height: 0 !important;
+
+        padding: 0 !important;
+
+        margin: 0 !important;
+
+        overflow: visible !important;
+
+        background: #ffffff !important;
+
+    }
+
+
+    .sp-digital-ticket-page main {
+
+        width: 100% !important;
+
+        max-width: none !important;
+
+        min-height: 0 !important;
+
+        height: auto !important;
+
+        margin: 0 !important;
+
+        padding: 0 !important;
+
+    }
+
+
+    .sp-print-pass {
+
+        display: block !important;
+
+        width: 160mm !important;
+
+        max-width: 100% !important;
+
+        height: auto !important;
+
+        min-height: 0 !important;
+
+        margin: 0 auto !important;
+
+        padding: 10mm !important;
+
+        border: 1px solid #879caf !important;
+
+        border-radius: 14px !important;
+
+        box-sizing: border-box !important;
+
+        background: #ffffff !important;
+
+        color: #102b3b !important;
+
+        overflow: visible !important;
+
+        break-inside: avoid;
+
+    }
+
+
+    .sp-print-pass :is(h1, h2, h3) {
+
+        text-align: center !important;
+
+        color: #102b3b !important;
+
+        margin-top: 8px !important;
+
+        margin-bottom: 8px !important;
+
+    }
+
+
+    .sp-print-pass h1 {
+
+        font-size: 26px !important;
+
+    }
+
+
+    .sp-print-pass h2 {
+
+        font-size: 20px !important;
+
+    }
+
+
+    .sp-print-qr-container {
+
+        display: block !important;
+
+        width: auto !important;
+
+        height: auto !important;
+
+        min-height: 0 !important;
+
+        text-align: center !important;
+
+        padding: 0 !important;
+
+        margin: 14px auto !important;
+
+    }
+
+
+    .sp-print-qr {
+
+        display: block !important;
+
+        width: 150px !important;
+
+        height: auto !important;
+
+        margin: 12px auto !important;
+
+        padding: 10px !important;
+
+        background: #ffffff !important;
+
+        border-radius: 0 !important;
+
+    }
+
+
+    .sp-print-details {
+
+        display: grid !important;
+
+        grid-template-columns:
+
+            minmax(0, 1fr) minmax(0, 1fr) !important;
+
+        column-gap: 24px !important;
+
+        row-gap: 20px !important;
+
+        width: 100% !important;
+
+        box-sizing: border-box !important;
+
+        padding: 20px 8px !important;
+
+        margin: 20px 0 !important;
+
+        border-top: 1px dashed #91a6b8 !important;
+
+        text-align: left !important;
+
+    }
+
+
+    .sp-print-details > * {
+
+        min-width: 0 !important;
+
+        margin: 0 !important;
+
+        padding: 5px !important;
+
+        text-align: left !important;
+
+        overflow-wrap: anywhere;
+
+    }
+
+
+    .sp-print-details small,
+
+    .sp-print-details span {
+
+        font-size: 11px !important;
+
+        letter-spacing: 0 !important;
+
+        color: #4c657b !important;
+
+    }
+
+
+    .sp-print-details strong {
+
+        font-size: 14px !important;
+
+        color: #102b3b !important;
+
+    }
+
+
+    .sp-print-pass p {
+
+        line-height: 1.6 !important;
+
+        font-size: 12px !important;
+
+    }
+
+
+    .sp-ticket-actions {
+
+        display: none !important;
+
+    }
+
+}

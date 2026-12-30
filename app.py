@@ -1764,6 +1764,36 @@ install_recommendation(app, db)
 from demand_prediction import install_demand_prediction
 install_demand_prediction(app, db)
 
+
+from parking_layout import install_parking_layout
+
+install_parking_layout(app, db)
+
+
+from floor_admin import install_floor_admin
+
+install_floor_admin(app, db)
+
+
+from notifications import install_notifications
+
+install_notifications(app, db)
+
+
+from parking_assistant import install_parking_assistant
+
+install_parking_assistant(app, db)
+
+
+from advanced_analytics import install_advanced_analytics
+
+install_advanced_analytics(app, db)
+
+
+from analytics_export import install_analytics_export
+
+install_analytics_export(app, db)
+
 if __name__ == "__main__":
 
     app.run(

@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Advanced Analytics</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+    <link rel="stylesheet"
+          href="/static/advanced-analytics.css">
+
+    <link rel="stylesheet"
+          href="/static/theme.css">
+
+    <script src="/static/theme.js"></script>
+
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+</head>
+
+<body>
+
+    <header class="analytics-navbar">
+
+        <h2>Smart<span>Park</span></h2>
+
+        <a href="/admin/dashboard">
+
+            Back to Admin Dashboard
+
+        </a>
+
+    </header>
+
+
+    <main class="analytics-container">
+
+        <div class="analytics-heading">
+
+            <div>
+
+                <h1>Parking Intelligence</h1>
+
+                <p>
+
+                    Local inventory, reservations
+                    and billing analytics.
+
+                </p>
+
+            </div>
+
+            <button onclick="location.reload()">
+
+                Refresh Data
+
+            </button>
+
+        </div>
+
+
+        
+<section class="sp-report-export-panel">
+
+    <div>
+
+        <h2>Reports & Exports</h2>
+
+        <p>
+            Download actual local parking statistics.
+        </p>
+
+    </div>
+
+    <div class="sp-report-buttons">
+
+        <a href="/admin/reports/export/occupancy">
+
+            Export Occupancy CSV
+
+        </a>
+
+        <a href="/admin/reports/export/bookings">
+
+            Export Bookings CSV
+
+        </a>
+
+        <a href="/admin/reports/export/billing">
+
+            Export Billing CSV
+
+        </a>
+
+    </div>
+
+</section>
+
+<section class="analytics-metrics">
+
+            {% for label, value in [
+
+                ("Total Slots", total),
+
+                ("Available Slots", available),
+
+                ("Occupied Slots", occupied),
+
+                ("Reserved Slots", reserved),
+
+                ("Total Bookings", total_bookings),
+
+                ("Parking Sessions", total_sessions),
+
+                ("Generated Bills", "₹%.2f"|format(total_bills))
+
+            ] %}
+
+            <div class="analytics-metric">
+
+                <span>{{ label }}</span>
+
+                <strong>{{ value }}</strong>
+
+            </div>
+
+            {% endfor %}
+
+        </section>
+
+
+        <section class="analytics-grid">
+
+
+            <article class="analytics-card">
+
+                <h2>Parking Inventory Distribution</h2>
+
+                {% for label, count, color in [
+
+                    ("Available", available, "green"),
+
+                    ("Occupied", occupied, "red"),
+
+                    ("Reserved", reserved, "yellow"),
+
+                    ("Unknown", unknown, "gray")
+
+                ] %}
+
+                <div class="analytics-bar-item">
+
+                    <div class="analytics-bar-label">
+
+                        <span>{{ label }}</span>
+
+                        <strong>
+
+                            {{ count }} Slots
+
+                        </strong>
+
+                    </div>
+
+
+                    <div class="analytics-track">
+
+                        <div
+
+                            class="analytics-fill {{ color }}"
+
+                            style="width:
+                            {{ (count / total * 100)
+                               | round(1) if total else 0 }}%"
+
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+                {% if not total %}
+
+                <p>No local slots configured.</p>
+
+                {% endif %}
+
+            </article>
+
+
+
+            <article class="analytics-card">
+
+                <h2>Booking Status Distribution</h2>
+
+                {% for row in booking_status %}
+
+                <div class="analytics-bar-item">
+
+                    <div class="analytics-bar-label">
+
+                        <span>
+
+                            {{ row.status
+                               | replace("_", " ")
+                               | title }}
+
+                        </span>
+
+                        <strong>{{ row.count }}</strong>
+
+                    </div>
+
+                    <div class="analytics-track">
+
+                        <div
+
+                            class="analytics-fill cyan"
+
+                            style="width:
+                            {{ (row.count / total_bookings * 100)
+                               | round(1) if total_bookings else 0 }}%"
+
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p>No booking records.</p>
+
+                {% endfor %}
+
+            </article>
+
+
+
+            <article class="analytics-card">
+
+                <h2>Vehicle Type Distribution</h2>
+
+                {% for row in vehicles %}
+
+                <div class="analytics-bar-item">
+
+                    <div class="analytics-bar-label">
+
+                        <span>{{ row.vehicle_type }}</span>
+
+                        <strong>{{ row.count }}</strong>
+
+                    </div>
+
+                    <div class="analytics-track">
+
+                        <div
+
+                            class="analytics-fill purple"
+
+                            style="width:
+                            {{ (row.count / total_sessions * 100)
+                               | round(1) if total_sessions else 0 }}%"
+
+                        ></div>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p>No parking session records.</p>
+
+                {% endfor %}
+
+            </article>
+
+
+
+            <article class="analytics-card">
+
+                <h2>Recorded Billing Status</h2>
+
+                {% for row in payments %}
+
+                <div class="billing-row">
+
+                    <div>
+
+                        <strong>
+
+                            {{ row.status
+                               | replace("_", " ")
+                               | title }}
+
+                        </strong>
+
+                        <p>{{ row.count }} sessions</p>
+
+                    </div>
+
+                    <strong>
+
+                        ₹{{ "%.2f"|format(row.amount) }}
+
+                    </strong>
+
+                </div>
+
+                {% else %}
+
+                <p>No billing records.</p>
+
+                {% endfor %}
+
+                <small>
+
+                    Prototype billing values.
+                    Not actual collected revenue.
+
+                </small>
+
+            </article>
+
+        </section>
+
+
+
+        <section class="analytics-card">
+
+            <h2>Location-wise Parking Occupancy</h2>
+
+
+            <div class="analytics-table-wrapper">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Parking Location</th>
+
+                            <th>Total</th>
+
+                            <th>Available</th>
+
+                            <th>Occupied</th>
+
+                            <th>Reserved</th>
+
+                            <th>Occupancy</th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for location in locations %}
+
+                        <tr>
+
+                            <td>{{ location.name }}</td>
+
+                            <td>{{ location.total }}</td>
+
+                            <td class="text-green">
+
+                                {{ location.available }}
+
+                            </td>
+
+                            <td class="text-red">
+
+                                {{ location.occupied }}
+
+                            </td>
+
+                            <td class="text-yellow">
+
+                                {{ location.reserved }}
+
+                            </td>
+
+                            <td>
+
+                                {% if location.total %}
+
+                                    {{ (location.occupied /
+                                        location.total * 100)
+                                        | round(1) }}%
+
+                                {% else %}
+
+                                    N/A
+
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="6">
+
+                                No locally managed locations.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <p class="analytics-note">
+
+            Data is derived from local database records.
+            External parking operators are not connected.
+            Simulated billing does not represent actual revenue.
+
+        </p>
+
+
+    </main>
+
+</body>
+
+</html>

@@ -2884,3 +2884,178 @@ footer {
     }
 
 }
+.sp-icon-link {
+    display: flex !important;
+    align-items: center !important;
+    gap: 16px !important;
+}
+
+.sp-nav-icon {
+    display: inline-flex;
+    width: 24px;
+    height: 24px;
+    min-width: 24px;
+    color: #8dacc6;
+    transition: 0.25s ease;
+}
+
+.sp-nav-icon svg {
+    width: 24px;
+    height: 24px;
+}
+
+.sp-nav-label {
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.sp-icon-link:hover .sp-nav-icon,
+.sp-icon-link.active .sp-nav-icon {
+    color: #55e6df;
+    filter: drop-shadow(0 0 6px #55e6df66);
+}
+/* SMARTPARK NOTIFICATION BELL */
+
+.sp-notification-link:hover .sp-nav-icon {
+
+    color: #55e6df;
+
+    animation: smartpark-bell-ring 0.6s ease;
+
+}
+
+@keyframes smartpark-bell-ring {
+
+    0%, 100% {
+        transform: rotate(0deg);
+    }
+
+    20%, 60% {
+        transform: rotate(14deg);
+    }
+
+    40%, 80% {
+        transform: rotate(-14deg);
+    }
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sp-notification-link:hover .sp-nav-icon {
+
+        animation: none;
+
+    }
+
+}
+/* ====================================
+   SMARTPARK FLOATING ASSISTANT
+==================================== */
+
+.sp-floating-assistant {
+
+    position: fixed;
+
+    bottom: 142px;
+
+    right: 22px;
+
+    z-index: 1200;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 15px 20px;
+
+    background: linear-gradient(
+
+        135deg,
+
+        #66efdc,
+
+        #2dbccc
+
+    );
+
+    color: #082d3c !important;
+
+    border: 1px solid #78ffe0;
+
+    border-radius: 35px;
+
+    text-decoration: none;
+
+    font-size: 14px;
+
+    font-weight: 700;
+
+    box-shadow:
+
+        0 5px 25px #42d9cf44;
+
+    transition: 0.25s ease;
+
+}
+
+
+.sp-floating-assistant svg {
+
+    width: 25px;
+
+    height: 25px;
+
+}
+
+
+.sp-floating-assistant:hover {
+
+    transform: translateY(-4px);
+
+    box-shadow:
+
+        0 5px 30px #42d9cf77;
+
+}
+
+
+.sp-floating-assistant:focus-visible {
+
+    outline: 3px solid #55e6df;
+
+    outline-offset: 4px;
+
+}
+
+
+.sp-assistant-sidebar-link .sp-nav-icon {
+
+    color: #55e6df;
+
+}
+
+
+@media (max-width: 600px) {
+
+    .sp-floating-assistant {
+
+        bottom: 118px;
+
+        right: 12px;
+
+        padding: 14px;
+
+    }
+
+    .sp-floating-assistant span {
+
+        display: none;
+
+    }
+
+}

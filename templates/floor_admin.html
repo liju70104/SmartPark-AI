@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Floor Management</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+    <link rel="stylesheet"
+          href="/static/floor-admin.css">
+
+
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/theme-contrast.js" defer></script>
+
+<link rel="stylesheet" href="/static/language.css">
+<script src="/static/language.js"></script>
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+</head>
+
+<body>
+
+    <header class="floor-topbar">
+
+        <h2>Smart<span>Park</span></h2>
+
+        <nav>
+
+            <a href="/admin/dashboard">
+                Dashboard
+            </a>
+
+            <a href="/admin/parking">
+                Parking Management
+            </a>
+
+        </nav>
+
+    </header>
+
+
+    <main class="floor-container">
+
+        <div class="floor-heading">
+
+            <h1>Multi-Level Parking Management</h1>
+
+            <p>
+                Organize locally managed parking slots
+                across building floors.
+            </p>
+
+        </div>
+
+
+        <section class="floor-card">
+
+            <h2>Select Parking Location</h2>
+
+            <form method="GET">
+
+                <select name="location" required>
+
+                    {% for location in locations %}
+
+                    <option
+
+                        value="{{ location.id }}"
+
+                        {% if location.id == location_id %}
+                        selected
+                        {% endif %}
+
+                    >
+
+                        {{ location.name }}
+
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+
+                <button type="submit">
+
+                    Load Parking Layout
+
+                </button>
+
+            </form>
+
+        </section>
+
+
+        <div class="floor-stat-grid">
+
+            <div class="floor-stat">
+
+                <span>Total Floors / Groups</span>
+
+                <strong>{{ floors | length }}</strong>
+
+            </div>
+
+
+            <div class="floor-stat">
+
+                <span>Total Slots</span>
+
+                <strong>{{ slots | length }}</strong>
+
+            </div>
+
+
+            <div class="floor-stat">
+
+                <span>Available Slots</span>
+
+                <strong>
+
+                    {{ slots
+                       | selectattr("status", "equalto", "available")
+                       | list
+                       | length }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+
+        <section class="floor-card">
+
+            <h2>Floor Overview</h2>
+
+            <div class="floor-overview">
+
+                {% for name, data in floors.items() %}
+
+                <div class="floor-overview-card">
+
+                    <h3>{{ name }}</h3>
+
+                    <div class="floor-count">
+
+                        {{ data.total }} slots
+
+                    </div>
+
+                    <div class="floor-counts">
+
+                        <span class="green">
+
+                            Available: {{ data.available }}
+
+                        </span>
+
+                        <span class="red">
+
+                            Occupied: {{ data.occupied }}
+
+                        </span>
+
+                        <span class="yellow">
+
+                            Reserved: {{ data.reserved }}
+
+                        </span>
+
+                    </div>
+
+                    <div class="floor-progress">
+
+                        <div style="width:
+                            {{ (data.occupied / data.total * 100)
+                               | round(1) }}%">
+                        </div>
+
+                    </div>
+
+                </div>
+
+                {% else %}
+
+                <p>No parking slots configured.</p>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+
+        <section class="floor-card">
+
+            <h2>Assign Parking Slots</h2>
+
+            <form method="POST">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="floor_form_token"
+                    value="{{ floor_form_token }}"
+                >
+
+                <input
+                    type="hidden"
+                    name="location_id"
+                    value="{{ location_id or '' }}"
+                >
+
+
+                <label for="floor">
+
+                    Select or enter floor name
+
+                </label>
+
+
+                <input
+
+                    id="floor"
+
+                    name="floor"
+
+                    list="floorOptions"
+
+                    placeholder="Choose or type floor name"
+
+                    maxlength="60"
+
+                    required
+
+                >
+
+
+                <datalist id="floorOptions">
+
+                    <option value="Basement 2">
+
+                    <option value="Basement 1">
+
+                    <option value="Ground Floor">
+
+                    <option value="Floor 1">
+
+                    <option value="Floor 2">
+
+                    <option value="Floor 3">
+
+                    {% for name in floors %}
+
+                    {% if name != "Unassigned" %}
+
+                    <option value="{{ name }}">
+
+                    {% endif %}
+
+                    {% endfor %}
+
+                </datalist>
+
+
+                <div class="floor-slot-grid">
+
+                    {% for slot in slots %}
+
+                    <label class="floor-slot {{ slot.status }}">
+
+                        <input
+
+                            type="checkbox"
+
+                            name="slot_ids"
+
+                            value="{{ slot.id }}"
+
+                            {% if slot.status != "available" %}
+                            disabled
+                            {% endif %}
+
+                        >
+
+                        <strong>{{ slot.label }}</strong>
+
+                        <span>{{ slot.vehicle_type }}</span>
+
+                        <small>
+
+                            {{ slot.floor or "Unassigned" }}
+
+                        </small>
+
+                        <small>
+
+                            {{ slot.status | upper }}
+
+                        </small>
+
+                    </label>
+
+                    {% else %}
+
+                    <p>
+
+                        Add slots through Parking
+                        Management before assigning floors.
+
+                    </p>
+
+                    {% endfor %}
+
+                </div>
+
+
+                <button
+
+                    type="submit"
+
+                    {% if not slots %}
+                    disabled
+                    {% endif %}
+
+                >
+
+                    Assign Selected Slots
+
+                </button>
+
+            </form>
+
+        </section>
+
+        <p class="floor-note">
+
+            Only available local slots can be reassigned.
+            External parking layouts are not verified.
+
+        </p>
+
+    </main>
+
+</body>
+
+</html>
