@@ -949,6 +949,51 @@ claiming a reservation has been made with an external operator.
 | 📁 Aggregate CSV Report Types | 3 |
 
 </div>
+---
+
+## 📸 Application Screenshots
+
+### 🔐 Secure Authentication
+
+![Login Page](docs/screenshots/login.png)
+
+### 👤 Customer Dashboard
+
+![Customer Dashboard](docs/screenshots/customer-dashboard.png)
+
+### 🗺️ Interactive Parking Discovery
+
+![Parking Maps](docs/screenshots/parking-map.png)
+
+### 🅿️ Smart Parking Visualization
+
+![Parking Layout](docs/screenshots/parking-layout.png)
+
+### 🤖 Intelligent Parking Assistant
+
+![Parking Assistant](docs/screenshots/parking-assistant.png)
+
+### 🛡️ Administrator Dashboard
+
+![Admin Dashboard](docs/screenshots/admin-dashboard.png)
+
+### 🏢 Multi-Level Parking Management
+
+![Floor Management](docs/screenshots/floor-management.png)
+
+### 📊 Advanced Analytics
+
+![Advanced Analytics](docs/screenshots/analytics.png)
+
+### 🌓 Light Mode
+
+![Light Mode](docs/screenshots/light-mode.png)
+
+### 🌐 Tamil Language Interface
+
+![Tamil Interface](docs/screenshots/tamil-interface.png)
+
+> Screenshots captured from the SmartPark local software prototype.
 
 ---
 
