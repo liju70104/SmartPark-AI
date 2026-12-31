@@ -1,0 +1,1163 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <meta name="csrf-token"
+          content="{{ csrf_token() }}">
+
+    <title>SmartPark | Workspace</title>
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/theme-contrast.js" defer></script>
+
+<link rel="stylesheet" href="/static/language.css">
+<script src="/static/language.js"></script>
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+<link rel="icon" type="image/png" href="/static/images/smartpark-logo.png"></head>
+
+<body>
+
+    <!-- =====================================
+         SIDEBAR NAVIGATION
+    ====================================== -->
+
+    <header class="app-sidebar">
+
+        <div class="wordmark">
+
+            <span class="logo-mark" style="background:transparent;box-shadow:none;padding:0;overflow:hidden;"><img src="/static/images/smartpark-logo.png" alt="SmartPark" style="width:100%;height:100%;object-fit:contain;display:block;"></span>
+
+            <b>Smart<span>Park</span></b>
+
+        </div>
+
+        <nav class="sidebar-menu"
+             aria-label="Main navigation">
+
+            <a href="#analytics"
+               class="sidebar-link"
+               data-view="analytics">
+
+                <span class="menu-icon">▦</span>
+
+                Overview
+
+            </a>
+
+            <a href="#explore"
+               class="sidebar-link"
+               data-view="explore">
+
+                <span class="menu-icon">⌖</span>
+
+                Find parking
+
+            </a>
+
+            <a href="#sessions"
+               class="sidebar-link"
+               data-view="sessions">
+
+                <span class="menu-icon">↔</span>
+
+                Parking operations
+
+            </a>
+
+            <a href="#history"
+               class="sidebar-link"
+               data-view="history">
+
+                <span class="menu-icon">◷</span>
+
+                History &amp; reports
+
+            </a>
+
+            <a href="#profile"
+               class="sidebar-link"
+               data-view="profile">
+
+                <span class="menu-icon">◉</span>
+
+                My profile
+
+            </a>
+
+<a href="{{ url_for('settings_page') }}"
+
+   class="sidebar-link settings-nav-link">
+
+    <span class="menu-icon">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+
+             width="22"
+
+             height="22"
+
+             viewBox="0 0 24 24"
+
+             fill="none"
+
+             stroke="currentColor"
+
+             stroke-width="1.7"
+
+             stroke-linecap="round"
+
+             stroke-linejoin="round"
+
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="3"/>
+
+            <path d="M12 2v4
+
+                     M12 18v4
+
+                     M2 12h4
+
+                     M18 12h4
+
+                     M4.9 4.9l2.8 2.8
+
+                     M16.3 16.3l2.8 2.8
+
+                     M19.1 4.9l-2.8 2.8
+
+                     M7.7 16.3l-2.8 2.8"/>
+
+            <circle cx="12" cy="12" r="7"/>
+
+        </svg>
+
+    </span>
+
+    <span>Settings</span>
+
+</a>
+
+
+
+        
+            <a href="/parking-catalog"
+               class="sidebar-link">
+
+                <span class="menu-icon">?</span>
+
+                Tamil Nadu Parking
+
+            </a>
+
+{% if g.user and g.user['role'] == 'admin' %}
+
+<a href="/admin/dashboard"
+   class="sp-icon-link sp-admin-return-link">
+
+    <span class="sp-nav-icon">
+
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            aria-hidden="true"
+        >
+
+            <rect x="3" y="3" width="7" height="7" rx="1"/>
+            <rect x="14" y="3" width="7" height="7" rx="1"/>
+            <rect x="3" y="14" width="7" height="7" rx="1"/>
+            <rect x="14" y="14" width="7" height="7" rx="1"/>
+
+        </svg>
+
+    </span>
+
+    <span class="sp-nav-label">
+        Admin Dashboard
+    </span>
+
+</a>
+
+{% endif %}
+
+{% if g.user and g.user['role'] != 'admin' %}
+<a href="/bookings"
+               class="sidebar-link">
+
+                <span class="menu-icon">?</span>
+
+                My Bookings
+
+            </a>
+{% if g.user and g.user['role'] != 'admin' %}
+
+<a href="/notifications" class="sidebar-link sp-icon-link sp-notification-link">
+
+    <span class="sp-nav-icon">
+
+        <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.7"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+        >
+
+            <path d="M18 8a6 6 0 0 0-12 0
+                     c0 7-3 7-3 9h18
+                     c0-2-3-2-3-9"/>
+
+            <path d="M10 21h4"/>
+
+        </svg>
+
+    </span>
+
+    <span class="sp-nav-label">
+
+        Notifications
+
+    </span>
+
+</a>
+
+{% endif %}
+
+
+{% endif %}
+{% if g.user and g.user['role'] != 'admin' %}
+<a href="/my-vehicles" class="sidebar-link">
+
+    <span class="menu-icon">??</span>
+
+    My Vehicles
+
+</a>
+{% endif %}
+
+{% if g.user and g.user['role'] != 'admin' %}
+<a href="/recommendations" class="sidebar-link">
+
+    <span class="menu-icon">?</span>
+
+    Smart Recommendations
+
+</a>
+{% if g.user and g.user['role'] in ['customer', 'user'] %}
+
+<a href="/parking-assistant" class="sidebar-link sp-icon-link sp-assistant-sidebar-link">
+
+    <span class="sp-nav-icon">
+
+        
+<svg
+
+    xmlns="http://www.w3.org/2000/svg"
+
+    viewBox="0 0 24 24"
+
+    fill="none"
+
+    stroke="currentColor"
+
+    stroke-width="1.7"
+
+    stroke-linecap="round"
+
+    stroke-linejoin="round"
+
+    aria-hidden="true"
+
+>
+
+    <rect x="4" y="7" width="16" height="13" rx="3"/>
+
+    <path d="M12 7V3M9 3h6"/>
+
+    <circle cx="9" cy="12" r="1"/>
+
+    <circle cx="15" cy="12" r="1"/>
+
+    <path d="M9 16h6M2 11v5M22 11v5"/>
+
+</svg>
+
+
+    </span>
+
+    <span class="sp-nav-label">
+
+        Parking Assistant
+
+    </span>
+
+</a>
+
+{% endif %}
+
+{% endif %}
+
+
+
+
+</nav>
+
+        <!-- SIDEBAR ACCOUNT -->
+
+        <div class="sidebar-bottom">
+
+            <span class="tag">
+
+                <i></i>
+
+                {% if g.user.role == 'admin' %}
+
+                    Administrator workspace
+
+                {% else %}
+
+                    Customer workspace
+
+                {% endif %}
+
+            </span>
+
+            <form method="POST" action="/logout">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="logout">
+
+                    Sign out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- =====================================
+         MAIN WORKSPACE
+    ====================================== -->
+
+    <main>
+
+        <!-- TOP NAVIGATION -->
+
+        <div class="dashboard-topbar">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    SMARTPARK /
+
+                    {% if g.user.role == 'admin' %}
+
+                        ADMIN
+
+                    {% else %}
+
+                        PERSONAL
+
+                    {% endif %}
+
+                </p>
+
+                <h1 id="pageTitle">Overview</h1>
+
+            </div>
+
+            <div class="topbar-right">
+
+                <div class="system-clock">
+
+                    <span id="currentDate"></span>
+
+                    <strong id="currentTime"></strong>
+
+                </div>
+
+                <a href="#profile"
+                   class="avatar"
+                   aria-label="Open profile">
+
+                    {{ g.user.name[0] | upper }}
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- =====================================
+             FIND PARKING PAGE
+        ====================================== -->
+
+        <section id="explore" hidden>
+
+            <div class="intro">
+
+                <div>
+
+                    <small>LOCATION INTELLIGENCE</small>
+
+                    <h1>Find your next parking spot.</h1>
+
+                    <p>
+
+                        Explore mapped parking across India.
+                        Availability requires operator integration.
+
+                    </p>
+
+                </div>
+
+                <button id="gps">
+
+                    ◎ Locate me
+
+                </button>
+
+            </div>
+
+            <div class="workspace">
+
+                <aside>
+
+                    <form id="search">
+
+                        <label for="q">
+
+                            Search India
+
+                        </label>
+
+                        <div class="searchrow">
+
+                            <input
+                                id="q"
+                                required
+                                placeholder="City, mall, airport..."
+                            >
+
+                            <button type="submit">
+
+                                Search
+
+                            </button>
+
+                        </div>
+
+                    </form>
+
+                    <p id="status" role="status">
+
+                        Choose a location to begin.
+
+                    </p>
+
+                    <button id="pin" class="secondary">
+
+                        Select a point on map
+
+                    </button>
+
+                    <button id="near" disabled>
+
+                        Discover parking within 2.5 km
+
+                    </button>
+
+                    <div id="results"></div>
+
+                </aside>
+
+                <div class="mapwrap">
+
+                    <div id="map"></div>
+
+                    <div id="selected"
+                         class="selection">
+
+                        No location selected
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             ANALYTICS DASHBOARD
+        ====================================== -->
+
+        <section id="analytics"
+                 class="analytics-section">
+
+            <div class="analytics-heading">
+
+                <!-- WELCOME BANNER -->
+
+                <div class="overview-banner">
+
+                    <div>
+
+                        <p class="eyebrow">
+
+                            YOUR WORKSPACE
+
+                        </p>
+
+                        <h2>
+
+                            Welcome, {{ g.user.name }}
+
+                        </h2>
+
+                        <p>
+
+                            Track parking sessions
+                            and manage your bills.
+
+                        </p>
+
+                        <a class="primary-link"
+                           href="#explore">
+
+                            Find parking →
+
+                        </a>
+
+                    </div>
+
+                    <div class="hero-mark"
+                         aria-hidden="true">
+
+                        P<span>⌖</span>
+
+                    </div>
+
+                </div>
+
+                {% if g.user.role == 'admin' %}
+
+                    <h2>Parking control center</h2>
+
+                {% else %}
+
+                    <h2>Your parking activity</h2>
+
+                {% endif %}
+
+                <p>
+
+                    Monitor local parking sessions
+                    and billing records.
+
+                </p>
+
+            </div>
+
+
+            <!-- DASHBOARD STATISTICS -->
+
+            <div class="analytics-grid">
+
+                <div class="analytics-card">
+
+                    <p>Total Parking Sessions</p>
+
+                    <h2 id="totalSessions">—</h2>
+
+                </div>
+
+                <div class="analytics-card">
+
+                    <p>Active Vehicles</p>
+
+                    <h2 id="activeSessions">—</h2>
+
+                </div>
+
+                <div class="analytics-card">
+
+                    <p>Completed Sessions</p>
+
+                    <h2 id="completedSessions">—</h2>
+
+                </div>
+
+                <div class="analytics-card">
+
+                    <p>Unpaid Bills</p>
+
+                    <h2 id="unpaidSessions">—</h2>
+
+                </div>
+
+                <div class="analytics-card">
+
+                    <p>Total Generated Bills</p>
+
+                    <h2 id="totalBills">—</h2>
+
+                </div>
+
+                <div class="analytics-card">
+
+                    <p>Simulated Payment Amount</p>
+
+                    <h2 id="simulatedAmount">—</h2>
+
+                </div>
+
+            </div>
+
+
+            <!-- ANALYTICS CHARTS -->
+
+            <div class="analytics-charts">
+
+                <div class="analytics-chart">
+
+                    <h3>Parking Session Status</h3>
+
+                    <div id="sessionChart"></div>
+
+                </div>
+
+                <div class="analytics-chart">
+
+                    <h3>Vehicle Type Distribution</h3>
+
+                    <div id="vehicleChart"></div>
+
+                </div>
+
+            </div>
+
+            <p class="analytics-note">
+
+                Statistics are based on local
+                database records. Simulated amounts
+                are not actual revenue.
+
+            </p>
+
+        </section>
+
+
+        <!-- =====================================
+             PARKING OPERATIONS PAGE
+        ====================================== -->
+
+        <section id="sessions" hidden>
+
+            <div class="intro">
+
+                <div>
+
+                    <small>OPERATIONS</small>
+
+                    <h2>Parking sessions &amp; billing</h2>
+
+                    <p>
+
+                        Local records only. Not connected
+                        to external parking operators.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="panel">
+
+                <!-- VEHICLE REGISTRATION -->
+
+                <form id="register">
+
+                    <h3>Vehicle Registration</h3>
+
+                    <div class="facility-card">
+
+                        <small>
+
+                            SELECTED PARKING LOCATION
+
+                        </small>
+
+                        <p id="facility">
+
+                            Select a mapped parking
+                            facility first.
+
+                        </p>
+
+                        <span class="availability-badge">
+
+                            Operator availability unavailable
+
+                        </span>
+
+                    </div>
+
+                    <label for="vehicle">
+
+                        Vehicle Registration Number
+
+                    </label>
+
+                    <input
+                        type="text"
+                        id="vehicle"
+                        maxlength="20"
+                        placeholder="Enter vehicle number"
+                        autocomplete="off"
+                        required
+                    >
+
+                    <label for="vehicleType">
+
+                        Vehicle Type
+
+                    </label>
+
+                    <select id="vehicleType" required>
+
+                        <option value="Car">Car</option>
+
+                        <option value="Bike">
+
+                            Bike / Scooter
+
+                        </option>
+
+                        <option value="SUV">SUV</option>
+
+                        <option value="Other">Other</option>
+
+                    </select>
+
+                    <label for="rate">
+
+                        Confirmed Hourly Parking Rate (INR)
+
+                    </label>
+
+                    <input
+                        type="number"
+                        id="rate"
+                        min="1"
+                        max="100000"
+                        placeholder="Enter confirmed or prototype rate"
+                        required
+                    >
+
+                    <p class="info-text">
+
+                        Entry time will be recorded
+                        automatically.
+
+                        Charges are calculated
+                        per started hour.
+
+                    </p>
+
+                    <label class="check">
+
+                        <input
+                            type="checkbox"
+                            id="authorized"
+                            required
+                        >
+
+                        I confirm this is a local
+                        prototype session, not an
+                        external parking reservation.
+
+                    </label>
+
+                    <button
+                        type="submit"
+                        id="startSession"
+                        disabled
+                    >
+
+                        Start Parking Session
+
+                    </button>
+
+                </form>
+
+                <!-- ACTIVE SESSIONS AND BILLS -->
+
+                <div id="records"></div>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             PARKING HISTORY
+        ====================================== -->
+
+        <section id="history"
+                 class="history-section"
+                 hidden>
+
+            <div class="history-heading">
+
+                <div>
+
+                    <small>PARKING RECORDS</small>
+
+                    <h2>Parking History</h2>
+
+                    <p>
+
+                        Search, filter and export
+                        parking records.
+
+                    </p>
+
+                </div>
+
+                <button id="exportCSV"
+                        type="button">
+
+                    Download CSV Report
+
+                </button>
+
+            </div>
+
+
+            <!-- HISTORY FILTERS -->
+
+            <div class="history-filters">
+
+                <input
+                    id="historySearch"
+                    type="search"
+                    placeholder="Search vehicle, location or session ID"
+                >
+
+                <select id="statusFilter">
+
+                    <option value="all">
+
+                        All Status
+
+                    </option>
+
+                    <option value="active">
+
+                        Active
+
+                    </option>
+
+                    <option value="unpaid">
+
+                        Unpaid
+
+                    </option>
+
+                    <option value="simulated">
+
+                        Payment Simulated
+
+                    </option>
+
+                    <option value="paid">
+
+                        Test Payment Completed
+
+                    </option>
+
+                </select>
+
+                <select id="vehicleFilter">
+
+                    <option value="all">
+
+                        All Vehicles
+
+                    </option>
+
+                    <option value="Car">Car</option>
+
+                    <option value="Bike">Bike</option>
+
+                    <option value="SUV">SUV</option>
+
+                    <option value="Other">Other</option>
+
+                    <option value="Unspecified">
+
+                        Unspecified
+
+                    </option>
+
+                </select>
+
+                <button id="clearFilters"
+                        type="button">
+
+                    Clear Filters
+
+                </button>
+
+            </div>
+
+            <p id="historyCount"></p>
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Session</th>
+
+                            <th>Vehicle</th>
+
+                            <th>Type</th>
+
+                            <th>Parking Location</th>
+
+                            <th>Entry Time</th>
+
+                            <th>Exit Time</th>
+
+                            <th>Amount</th>
+
+                            <th>Status</th>
+
+                            <th>Invoice</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody id="historyBody">
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- =====================================
+             USER PROFILE PAGE
+        ====================================== -->
+
+        <section id="profile" hidden>
+
+            <div class="profile-shell">
+
+                <div class="profile-cover">
+
+                    <div class="profile-avatar">
+
+                        {{ g.user.name[0] | upper }}
+
+                    </div>
+
+                    <h2 id="profileHeading">
+
+                        {{ g.user.name }}
+
+                    </h2>
+
+                    <p>
+
+                        {{ g.user.email }}
+
+                        ·
+
+                        {{ g.user.role }}
+
+                    </p>
+
+                </div>
+
+                <form id="profileForm">
+
+                    <h3>Personal information</h3>
+
+                    <label for="profileName">
+
+                        Display name
+
+                    </label>
+
+                    <input
+                        id="profileName"
+                        maxlength="80"
+                        value="{{ g.user.name }}"
+                        required
+                    >
+
+                    <label>
+
+                        Email address
+
+                    </label>
+
+                    <input
+                        value="{{ g.user.email }}"
+                        readonly
+                    >
+
+                    <button type="submit">
+
+                        Save changes
+
+                    </button>
+
+                    <p id="profileStatus"
+                       role="status">
+
+                    </p>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- =====================================
+         FOOTER
+    ====================================== -->
+
+    <footer>
+
+        Map data © OpenStreetMap contributors ·
+        Test payments only ·
+        No external availability feed
+
+    </footer>
+
+
+    <!-- MAP LIBRARY -->
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+
+    <!-- SMARTPARK JAVASCRIPT -->
+
+    <script src="/static/app.js">
+    </script>
+
+<script src="/static/sidebar-icons.js"></script>
+
+{% if g.user and g.user['role'] in ['customer', 'user'] %}
+
+<a
+
+    href="/parking-assistant"
+
+    class="sp-floating-assistant"
+
+    aria-label="Open SmartPark Assistant"
+
+>
+
+    
+<svg
+
+    xmlns="http://www.w3.org/2000/svg"
+
+    viewBox="0 0 24 24"
+
+    fill="none"
+
+    stroke="currentColor"
+
+    stroke-width="1.7"
+
+    stroke-linecap="round"
+
+    stroke-linejoin="round"
+
+    aria-hidden="true"
+
+>
+
+    <rect x="4" y="7" width="16" height="13" rx="3"/>
+
+    <path d="M12 7V3M9 3h6"/>
+
+    <circle cx="9" cy="12" r="1"/>
+
+    <circle cx="15" cy="12" r="1"/>
+
+    <path d="M9 16h6M2 11v5M22 11v5"/>
+
+</svg>
+
+
+    <span>Ask SmartPark</span>
+
+</a>
+
+{% endif %}
+</body>
+
+</html>
+{# SMARTPARK_ROLE_NAVIGATION #}

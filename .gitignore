@@ -1,0 +1,45 @@
+.env
+*.db
+venv/
+.venv/
+__pycache__/
+
+.smartpark-key
+
+# Environment and Credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+
+# Python Environment
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# Database Files
+*.db
+*.db-*
+*.sqlite*
+*.sqlitedb
+
+# Backup and Old Versions
+*_backup*
+*_before_*
+*-before-*
+*.bak
+*.backup
+*.pre-premium
+
+# Source Archives
+SmartPark_Final_Source.zip
+
+# Temporary Files
+*.log
+*.tmp
+.vscode/
+

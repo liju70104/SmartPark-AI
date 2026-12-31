@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Tamil Nadu Parking</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+    <link rel="stylesheet"
+          href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/theme-contrast.js" defer></script>
+
+<link rel="stylesheet" href="/static/language.css">
+<script src="/static/language.js"></script>
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+<link rel="icon" type="image/png" href="/static/images/smartpark-logo.png"></head>
+
+<body>
+
+    <!-- SIDEBAR -->
+
+    <header class="app-sidebar">
+
+        <div class="wordmark">
+
+            <span class="logo-mark" style="background:transparent;box-shadow:none;padding:0;overflow:hidden;"><img src="/static/images/smartpark-logo.png" alt="SmartPark" style="width:100%;height:100%;object-fit:contain;display:block;"></span>
+
+            <b>Smart<span>Park</span></b>
+
+        </div>
+
+
+        <nav class="sidebar-menu">
+
+            <a href="/"
+               class="sidebar-link">
+
+                <span class="menu-icon">▦</span>
+
+                Dashboard
+
+            </a>
+
+            <a href="/parking-catalog"
+               class="sidebar-link active">
+
+                <span class="menu-icon">⌖</span>
+
+                Tamil Nadu Parking
+
+            </a>
+
+            <a href="/#explore"
+               class="sidebar-link">
+
+                Find Nearby Parking
+
+            </a>
+
+            <a href="/#sessions"
+               class="sidebar-link">
+
+                Parking Operations
+
+            </a>
+
+            <a href="/#profile"
+               class="sidebar-link">
+
+                My Profile
+
+            </a>
+
+
+            {% if g.user.role == "admin" %}
+
+                <a href="/admin/dashboard"
+                   class="sidebar-link">
+
+                    Admin Console
+
+                </a>
+
+                <a href="/admin/parking"
+                   class="sidebar-link">
+
+                    Parking Management
+
+                </a>
+
+            {% endif %}
+
+        </nav>
+
+
+        <div class="sidebar-bottom">
+
+            <span class="tag">
+
+                <i></i>
+
+                {{ g.user.role | capitalize }} Workspace
+
+            </span>
+
+            <form method="POST" action="/logout">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit" class="logout">
+
+                    Sign out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN PAGE -->
+
+    <main>
+
+        <div class="dashboard-topbar">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    SMARTPARK / LOCATION DATABASE
+
+                </p>
+
+                <h1>Tamil Nadu Parking Catalogue</h1>
+
+            </div>
+
+            <a class="avatar" href="/#profile">
+
+                {{ g.user.name[0] | upper }}
+
+            </a>
+
+        </div>
+
+
+        <!-- DATABASE STATISTICS -->
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+
+                <p>Total Mapped Parking Records</p>
+
+                <h2>{{ total_catalogue }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Matching Search Results</p>
+
+                <h2>{{ total }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Live Operator Availability</p>
+
+                <h3>Unavailable</h3>
+
+                <p>
+
+                    No live operator integration.
+
+                </p>
+
+            </div>
+
+        </div>
+
+
+        <!-- SEARCH AND FILTER -->
+
+        <section class="history-section admin-section">
+
+            <h2>Explore Tamil Nadu Parking</h2>
+
+            <form
+
+                method="GET"
+
+                action="/parking-catalog"
+
+                class="catalog-search"
+
+            >
+
+                <input
+                    name="q"
+                    type="search"
+                    value="{{ search }}"
+                    placeholder="Search parking name, city or address"
+                >
+
+                <select name="category">
+
+                    <option
+                        value="all"
+
+                        {% if category == "all" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        All Categories
+
+                    </option>
+
+                    <option
+                        value="parking"
+
+                        {% if category == "parking" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Motor Vehicle Parking
+
+                    </option>
+
+                    <option
+                        value="motorcycle_parking"
+
+                        {% if category == "motorcycle_parking" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Motorcycle Parking
+
+                    </option>
+
+                    <option
+                        value="bicycle_parking"
+
+                        {% if category == "bicycle_parking" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Bicycle Parking
+
+                    </option>
+
+                </select>
+
+                
+                <select name="district">
+
+                    <option value="all">
+                        All Districts
+                    </option>
+
+                    {% for item in districts %}
+
+                        <option
+                            value="{{ item.district }}"
+                            {% if district == item.district %}
+                                selected
+                            {% endif %}
+                        >
+
+                            {{ item.district }}
+
+                        </option>
+
+                    {% endfor %}
+
+                </select>
+
+                <select name="named">
+
+                    <option value="all">
+                        All Parking Names
+                    </option>
+
+                    <option
+                        value="yes"
+                        {% if named == "yes" %}
+                            selected
+                        {% endif %}
+                    >
+
+                        Named Parking Only
+
+                    </option>
+
+                </select>
+
+                <button type="submit">
+
+
+                    Search
+
+                </button>
+
+                <a href="/parking-catalog"
+                   class="location-action">
+
+                    Reset
+
+                </a>
+
+            </form>
+
+            <p class="analytics-note">
+
+                Search uses available mapped names
+                and address tags. Some records
+                may not contain a city name.
+
+            </p>
+
+        </section>
+
+
+        <!-- PARKING MAP -->
+
+        <section class="history-section admin-section">
+
+            <h2>Parking Location Map</h2>
+
+            <p>
+
+                {{ points | length }}
+
+                mapped locations displayed.
+
+            </p>
+
+            {% if total > points | length %}
+
+                <p>
+
+                    Map display limited to 2,500 markers.
+
+                    Use search to narrow the results.
+
+                </p>
+
+            {% endif %}
+
+            <div id="catalogMap"></div>
+
+        </section>
+
+
+        <!-- PARKING RECORDS -->
+
+        <section class="history-section admin-section">
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>Mapped Parking Locations</h2>
+
+                    <p>
+
+                        {{ total }} matching records
+
+                    </p>
+
+                </div>
+
+                <span class="tag">
+
+                    Page {{ page }} of {{ total_pages }}
+
+                </span>
+
+            </div>
+
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Parking Name</th>
+
+                            <th>Address</th>
+
+                            <th>Category</th>
+
+                            <th>Mapped Capacity</th>
+
+                            <th>Fee Tag</th>
+
+                            <th>Availability</th>
+
+                            <th>Location</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for parking in records %}
+
+                            <tr>
+
+                                <td>
+
+                                    {{
+                                        parking.name
+                                        or "Parking name not mapped"
+                                    }}
+
+                                </td>
+
+                                <td>
+
+                                    
+
+    <strong>
+
+        {{ parking.district or "District unknown" }}
+
+    </strong>
+
+    <p>
+
+        {{ parking.address or "Street address not mapped" }}
+
+    </p>
+
+    <small>
+
+        GPS:
+
+        {{ parking.latitude | round(5) }},
+
+        {{ parking.longitude | round(5) }}
+
+    </small>
+
+    
+
+                                </td>
+
+                                <td>
+
+                                    {{
+                                        (parking.category or "Unknown")
+                                        | replace("_", " ")
+                                        | title
+                                    }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ parking.capacity or "Unknown" }}
+
+                                </td>
+
+                                <td>
+
+                                    {{ parking.fee or "Unknown" }}
+
+                                </td>
+
+                                <td>
+
+                                    
+
+    {% if parking.matches == 1 and parking.total_slots > 0 %}
+
+        <span class="status-active">
+
+            {{ parking.available_slots }}
+
+            / {{ parking.total_slots }}
+
+            Local slots available
+
+        </span>
+
+    {% else %}
+
+        <span class="availability-badge">
+
+            Operator not connected
+
+        </span>
+
+    {% endif %}
+
+    
+
+                                </td>
+
+                                <td>
+
+                                    <button
+
+                                        type="button"
+
+                                        class="secondary catalog-locate"
+
+                                        data-lat="{{ parking.latitude }}"
+
+                                        data-lon="{{ parking.longitude }}"
+
+                                    >
+
+                                        View on Map
+
+                                    </button>
+
+                                    <a
+
+                                        href="{{ parking.osm_url }}"
+
+                                        target="_blank"
+
+                                        rel="noopener noreferrer"
+
+                                    >
+
+                                        OSM ↗
+
+                                    </a>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="7">
+
+                                    No matching parking records found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+
+            <!-- PAGE NAVIGATION -->
+
+            <div class="catalog-pagination">
+
+                {% if page > 1 %}
+
+                    <a
+                        class="location-action"
+                        href="{{ url_for(
+                            'parking_catalog',
+                            q=search,
+                            category=category, district=district, named=named,
+                            page=page-1
+                        ) }}"
+                    >
+
+                        Previous
+
+                    </a>
+
+                {% endif %}
+
+                <span>
+
+                    Page {{ page }} / {{ total_pages }}
+
+                </span>
+
+                {% if page < total_pages %}
+
+                    <a
+                        class="location-action"
+                        href="{{ url_for(
+                            'parking_catalog',
+                            q=search,
+                            category=category, district=district, named=named,
+                            page=page+1
+                        ) }}"
+                    >
+
+                        Next
+
+                    </a>
+
+                {% endif %}
+
+            </div>
+
+        </section>
+
+        <p class="analytics-note">
+
+            Latest import: {{ updated or "Unknown" }}
+
+        </p>
+
+        <p class="analytics-note">
+
+            Parking discovery data is not an
+            external parking reservation service.
+
+        </p>
+
+    </main>
+
+
+    <footer>
+
+        Data ©
+
+        <a href="https://www.openstreetmap.org/copyright">
+
+            OpenStreetMap contributors
+
+        </a>
+
+        · ODbL · Mapped parking catalogue
+
+    </footer>
+
+
+    <script
+        src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js">
+    </script>
+
+
+    <!-- REAL DATABASE MAP MARKERS -->
+
+    <script>
+
+        const points = {{ points | tojson }};
+
+        const mapElement =
+            document.getElementById("catalogMap");
+
+
+        if (typeof L === "undefined") {
+
+            mapElement.textContent =
+
+                "Map library unavailable. "
+
+                + "Parking records remain accessible.";
+
+        } else {
+
+            const map = L.map("catalogMap", {
+
+                preferCanvas: true
+
+            }).setView([11, 78.5], 7);
+
+
+            L.tileLayer(
+
+                "https://tile.openstreetmap.org/{z}/{x}/{y}.png",
+
+                {
+
+                    maxZoom: 19,
+
+                    attribution:
+                        "© OpenStreetMap contributors"
+
+                }
+
+            ).addTo(map);
+
+
+            const bounds = [];
+
+
+            points.forEach(parking => {
+
+                const lat = parking.latitude;
+
+                const lon = parking.longitude;
+
+
+                const marker = L.circleMarker(
+
+                    [lat, lon],
+
+                    {
+
+                        radius: 5,
+
+                        color: "#ffffff",
+
+                        weight: 1,
+
+                        fillColor: "#17c9a0",
+
+                        fillOpacity: 0.9
+
+                    }
+
+                ).addTo(map);
+
+
+                const popup =
+                    document.createElement("div");
+
+
+                const title =
+                    document.createElement("strong");
+
+                title.textContent =
+
+                    parking.name
+
+                    || "Unnamed mapped parking";
+
+
+                
+
+    popup.append(title);
+
+    const districtLabel =
+        document.createElement("p");
+
+    districtLabel.textContent =
+
+        parking.district
+
+        || "District unknown";
+
+    popup.append(districtLabel);
+
+    
+
+
+                const status =
+                    document.createElement("p");
+
+                status.textContent =
+
+                    "External operator: Not connected";
+
+                popup.append(status);
+
+
+                const link =
+                    document.createElement("a");
+
+                link.href = parking.osm_url;
+
+                link.textContent = "OpenStreetMap";
+
+                link.target = "_blank";
+
+                link.rel = "noopener noreferrer";
+
+
+                popup.append(link);
+
+                marker.bindPopup(popup);
+
+                bounds.push([lat, lon]);
+
+            });
+
+
+            if (bounds.length) {
+
+                map.fitBounds(bounds, {
+
+                    padding: [25, 25],
+
+                    maxZoom: 15
+
+                });
+
+            }
+
+
+            // VIEW SELECTED PARKING LOCATION
+
+            document.querySelectorAll(
+
+                ".catalog-locate"
+
+            ).forEach(button => {
+
+                button.addEventListener("click", () => {
+
+                    const lat = Number(button.dataset.lat);
+
+                    const lon = Number(button.dataset.lon);
+
+                    map.setView([lat, lon], 17);
+
+                    mapElement.scrollIntoView({
+
+                        behavior: "smooth"
+
+                    });
+
+                });
+
+            });
+
+        }
+
+    </script>
+
+</body>
+
+</html>

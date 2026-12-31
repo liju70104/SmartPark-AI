@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>SmartPark | Settings</title>
+
+    <link rel="stylesheet"
+          href="/static/settings.css">
+
+    <script src="/static/theme.js" defer></script>
+
+    <script src="/static/settings.js" defer></script>
+
+<link rel="icon" type="image/png" href="/static/images/smartpark-logo.png"></head>
+
+<body>
+
+<header class="settings-header">
+
+    <a class="settings-brand"
+       href="{{ '/admin/dashboard' if is_admin else '/' }}">
+
+        Smart<span>Park</span>
+
+    </a>
+
+    <a class="settings-link"
+       href="{{ '/admin/dashboard' if is_admin else '/' }}">
+
+        Back to Dashboard
+
+    </a>
+
+</header>
+
+
+<main class="settings-main">
+
+    <div class="settings-heading">
+
+        <p class="eyebrow">
+
+            {{ "ADMIN WORKSPACE" if is_admin
+               else "PERSONAL WORKSPACE" }}
+
+        </p>
+
+        <h1>Settings</h1>
+
+        <p>
+
+            Manage your preferences and account.
+
+        </p>
+
+    </div>
+
+
+    <section class="settings-card">
+
+        <h2>Appearance & Language</h2>
+
+        <p class="muted">
+
+            Preferences are saved in this browser.
+
+        </p>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Display Theme</h3>
+
+                <p>Choose your preferred appearance.</p>
+
+            </div>
+
+            <select id="themePreference">
+
+                <option value="dark">
+
+                    Dark Mode
+
+                </option>
+
+                <option value="light">
+
+                    Light Mode
+
+                </option>
+
+            </select>
+
+        </div>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Interface Language</h3>
+
+                <p>Applies to supported interface labels.</p>
+
+            </div>
+
+            <select id="languagePreference">
+
+                <option value="en">English</option>
+
+                <option value="ta">தமிழ்</option>
+
+            </select>
+
+        </div>
+
+
+        <button id="savePreferences"
+                class="primary-button"
+                type="button">
+
+            Save Preferences
+
+        </button>
+
+        <p id="settingsMessage"
+           role="status"
+           class="settings-message"></p>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>Account & Security</h2>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Personal Profile</h3>
+
+                <p>View and manage account details.</p>
+
+            </div>
+
+            <a class="settings-link" href="/#profile">
+
+                Open Profile
+
+            </a>
+
+        </div>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Account Role</h3>
+
+                <p>Your current access permissions.</p>
+
+            </div>
+
+            <span class="role-badge">
+
+                {{ g.user.role | title }}
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    {% if is_admin %}
+
+    <section class="settings-card">
+
+        <h2>System Administration</h2>
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Automation Monitoring</h3>
+
+                <p>
+
+                    Background worker and expiry history.
+
+                </p>
+
+            </div>
+
+            <a class="settings-link"
+               href="/admin/automation">
+
+                Open Monitor
+
+            </a>
+
+        </div>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Reservation Policy</h3>
+
+                <p>Current check-in grace period.</p>
+
+            </div>
+
+            <span class="role-badge">
+
+                {{ grace_minutes }} minutes
+
+            </span>
+
+        </div>
+
+
+        <div class="settings-row">
+
+            <div>
+
+                <h3>Payment Environment</h3>
+
+                <p>Local prototype payment simulation.</p>
+
+            </div>
+
+            <span class="role-badge">
+
+                Prototype
+
+            </span>
+
+        </div>
+
+    </section>
+
+
+    <section class="settings-card">
+
+        <h2>Database Information</h2>
+
+        <div class="database-grid">
+
+            <div class="database-stat">
+
+                <p>Managed Locations</p>
+
+                <strong>
+
+                    {{ database_info.locations }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="database-stat">
+
+                <p>Local Parking Slots</p>
+
+                <strong>
+
+                    {{ database_info.slots }}
+
+                </strong>
+
+            </div>
+
+
+            <div class="database-stat">
+
+                <p>Booking Records</p>
+
+                <strong>
+
+                    {{ database_info.bookings }}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+    </section>
+
+    {% endif %}
+
+
+    <footer>
+
+        SmartPark AI · Intelligent Parking Automation
+
+    </footer>
+
+</main>
+
+</body>
+
+</html>

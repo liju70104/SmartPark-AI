@@ -1,0 +1,115 @@
+.sp-language-toggle {
+
+    position: fixed;
+
+    right: 22px;
+
+    bottom: 82px;
+
+    z-index: 1200;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 13px 18px;
+
+    border: 1px solid #3e657b;
+
+    border-radius: 30px;
+
+    background: #172c3d;
+
+    color: #55e6df;
+
+    font-size: 14px;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 22px #0003;
+
+}
+
+.sp-language-toggle svg {
+
+    width: 21px;
+
+    height: 21px;
+
+}
+
+.sp-language-toggle:hover {
+
+    background: #214359;
+
+}
+
+.sp-language-toggle:focus-visible {
+
+    outline: 3px solid #55e6df;
+
+    outline-offset: 3px;
+
+}
+
+
+html[lang="ta"] body {
+
+    font-family:
+
+        "Nirmala UI",
+
+        "Noto Sans Tamil",
+
+        Latha,
+
+        Arial,
+
+        sans-serif;
+
+}
+
+
+html[lang="ta"] .sp-nav-label {
+
+    font-size: 13px;
+
+    line-height: 1.7;
+
+    overflow-wrap: anywhere;
+
+}
+
+
+html[data-sp-theme="light"] .sp-language-toggle {
+
+    background: #ffffff;
+
+    color: #087e8b;
+
+    border-color: #b6ccdb;
+
+}
+
+
+@media (max-width: 600px) {
+
+    .sp-language-toggle {
+
+        right: 12px;
+
+        bottom: 65px;
+
+        padding: 11px;
+
+        font-size: 12px;
+
+    }
+
+}

@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <meta http-equiv="refresh" content="10">
+
+    <title>SmartPark | Automation Control</title>
+
+    <link rel="stylesheet"
+          href="/static/automation-admin.css">
+
+<link rel="icon" type="image/png" href="/static/images/smartpark-logo.png"></head>
+
+<body>
+
+<header class="automation-header">
+
+    <a class="brand" href="/admin/dashboard">
+
+        <span class="brand-logo" style="background:transparent;box-shadow:none;padding:0;overflow:hidden;"><img src="/static/images/smartpark-logo.png" alt="SmartPark" style="width:100%;height:100%;object-fit:contain;display:block;"></span>
+
+        Smart<span>Park</span>
+
+    </a>
+
+    <a class="back-button" href="/admin/dashboard">
+
+        Back to Dashboard
+
+    </a>
+
+</header>
+
+
+<main class="automation-main">
+
+    <section class="page-heading">
+
+        <div>
+
+            <p class="eyebrow">ADMIN CONSOLE</p>
+
+            <h1>Automation Control Centre</h1>
+
+            <p class="muted">
+
+                Monitor background booking expiry and
+                reservation processing.
+
+            </p>
+
+        </div>
+
+        <span class="worker-badge {{ status_class }}">
+
+            <span class="status-dot"></span>
+
+            {{ status }}
+
+        </span>
+
+    </section>
+
+
+    <section class="stats-grid">
+
+        <article class="stat-card">
+
+            <p>Worker Status</p>
+
+            <h2 class="{{ status_class }}">
+                {{ status }}
+            </h2>
+
+            <small>Heartbeat-based monitoring</small>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <p>Total Expired Bookings</p>
+
+            <h2>{{ total_expired }}</h2>
+
+            <small>Recorded expiry history</small>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <p>Expired Today</p>
+
+            <h2>{{ today_expired }}</h2>
+
+            <small>Today in IST</small>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <p>Pending Expiry</p>
+
+            <h2>{{ pending }}</h2>
+
+            <small>Overdue reservations</small>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <p>Successful Scans</p>
+
+            <h2>{{ scans }}</h2>
+
+            <small>Current worker instance</small>
+
+        </article>
+
+
+        <article class="stat-card">
+
+            <p>Last Scan Expired</p>
+
+            <h2>{{ last_count }}</h2>
+
+            <small>Bookings processed</small>
+
+        </article>
+
+    </section>
+
+
+    <section class="panel">
+
+        <h2>Worker Monitoring</h2>
+
+        <div class="monitor-grid">
+
+            <div>
+
+                <p>Scan interval</p>
+
+                <strong>10 seconds</strong>
+
+            </div>
+
+            <div>
+
+                <p>Check-in window</p>
+
+                <strong>{{ grace_minutes }} minutes</strong>
+
+            </div>
+
+            <div>
+
+                <p>Last successful heartbeat</p>
+
+                <strong>{{ last_heartbeat }}</strong>
+
+            </div>
+
+            <div>
+
+                <p>Heartbeat age</p>
+
+                <strong>
+
+                    {% if heartbeat_age is not none %}
+
+                        {{ heartbeat_age }} seconds
+
+                    {% else %}
+
+                        Not recorded
+
+                    {% endif %}
+
+                </strong>
+
+            </div>
+
+        </div>
+
+        <p class="notice">
+
+            Monitoring refreshes every 10 seconds.
+            Independent background expiry requires a running
+            automation worker.
+
+        </p>
+
+    </section>
+
+
+    <section class="panel">
+
+        <div class="section-heading">
+
+            <h2>Expiry Audit History</h2>
+
+            <span class="muted">Latest 20 records</span>
+
+        </div>
+
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Booking ID</th>
+
+                        <th>Location</th>
+
+                        <th>Slot</th>
+
+                        <th>Deadline (IST)</th>
+
+                        <th>Expired At (IST)</th>
+
+                        <th>Reason</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                    {% for item in history %}
+
+                    <tr>
+
+                        <td>#{{ item.id }}</td>
+
+                        <td>{{ item.location }}</td>
+
+                        <td>{{ item.slot }}</td>
+
+                        <td>{{ item.deadline }}</td>
+
+                        <td>{{ item.expired_at }}</td>
+
+                        <td>{{ item.reason }}</td>
+
+                    </tr>
+
+                    {% else %}
+
+                    <tr>
+
+                        <td colspan="6" class="empty-state">
+
+                            No booking expiry records available.
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </section>
+
+
+    <footer>
+
+        SmartPark AI · Local prototype automation monitoring
+
+    </footer>
+
+</main>
+
+</body>
+
+</html>

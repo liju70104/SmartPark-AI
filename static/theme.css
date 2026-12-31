@@ -1,0 +1,567 @@
+/* ==================================
+   SMARTPARK THEME SYSTEM
+================================== */
+
+.sp-theme-toggle {
+
+    position: fixed;
+
+    right: 22px;
+
+    bottom: 22px;
+
+    z-index: 1200;
+
+    display: flex;
+
+    align-items: center;
+
+    justify-content: center;
+
+    gap: 10px;
+
+    padding: 13px 18px;
+
+    border: 1px solid #3e657b;
+
+    border-radius: 30px;
+
+    background: #172c3d;
+
+    color: #55e6df;
+
+    font-weight: 600;
+
+    cursor: pointer;
+
+    box-shadow: 0 6px 22px #0004;
+
+}
+
+.sp-theme-toggle svg {
+
+    width: 21px;
+
+    height: 21px;
+
+}
+
+.sp-theme-toggle:hover {
+
+    transform: translateY(-2px);
+
+}
+
+.sp-theme-toggle:focus-visible {
+
+    outline: 3px solid #55e6df;
+
+    outline-offset: 3px;
+
+}
+
+
+/* LIGHT THEME VARIABLES */
+
+html[data-sp-theme="light"] {
+
+    color-scheme: light;
+
+    --bg: #f1f5fa;
+
+    --background: #f1f5fa;
+
+    --surface: #ffffff;
+
+    --panel: #ffffff;
+
+    --card: #ffffff;
+
+    --text: #15283f;
+
+    --muted: #536c84;
+
+    --border: #dce5ef;
+
+    --accent: #087e8b;
+
+}
+
+
+/* PAGE BACKGROUND */
+
+html[data-sp-theme="light"] body {
+
+    background: #f1f5fa !important;
+
+    color: #15283f !important;
+
+}
+
+
+/* MAIN WORKSPACES */
+
+html[data-sp-theme="light"] :is(
+
+    .workspace,
+
+    .workspace-main,
+
+    .dashboard-main,
+
+    .main-content,
+
+    .dashboard-content,
+
+    .app-shell
+
+) {
+
+    background: #f1f5fa !important;
+
+    color: #15283f !important;
+
+}
+
+
+/* SIDEBAR */
+
+html[data-sp-theme="light"] :is(
+
+    aside,
+
+    .sidebar,
+
+    .app-sidebar,
+
+    .workspace-sidebar,
+
+    .dashboard-sidebar
+
+) {
+
+    background: #ffffff !important;
+
+    color: #15283f !important;
+
+    border-color: #dce5ef !important;
+
+}
+
+html[data-sp-theme="light"] .sp-icon-link {
+
+    color: #345069 !important;
+
+}
+
+html[data-sp-theme="light"] .sp-nav-icon {
+
+    color: #087e8b !important;
+
+}
+
+html[data-sp-theme="light"] .sp-icon-link:hover,
+
+html[data-sp-theme="light"] .sp-icon-link.active {
+
+    background: #dceff1 !important;
+
+    color: #087e8b !important;
+
+}
+
+html[data-sp-theme="light"] .sp-icon-link.active
+.sp-nav-label {
+
+    color: #087e8b !important;
+
+}
+
+
+/* CARD SURFACES */
+
+html[data-sp-theme="light"] :is(
+
+    .card,
+
+    .panel,
+
+    .metric-card,
+
+    .stat-card,
+
+    .analytics-card,
+
+    .session-card,
+
+    .chart-card,
+
+    .dashboard-card,
+
+    .floor-card,
+
+    .floor-stat,
+
+    .floor-overview-card,
+
+    .parking-visual-panel,
+
+    .parking-stat,
+
+    .notification-card,
+
+    .notification-empty
+
+) {
+
+    background: #ffffff !important;
+
+    border-color: #dce5ef !important;
+
+    color: #15283f !important;
+
+    box-shadow: 0 4px 15px #17334d08;
+
+}
+
+
+/* HEADER SURFACES */
+
+html[data-sp-theme="light"] :is(
+
+    .topbar,
+
+    .workspace-topbar,
+
+    .floor-topbar,
+
+    .notification-navbar
+
+) {
+
+    background: #ffffff !important;
+
+    color: #15283f !important;
+
+    border-color: #dce5ef !important;
+
+}
+
+
+/* WELCOME BANNER */
+
+html[data-sp-theme="light"] :is(
+
+    .welcome-card,
+
+    .welcome-banner,
+
+    .hero-card,
+
+    .dashboard-hero
+
+) {
+
+    background: linear-gradient(
+
+        135deg,
+
+        #dceff4,
+
+        #eae7fa
+
+    ) !important;
+
+    border-color: #cadde8 !important;
+
+    color: #15283f !important;
+
+}
+
+
+/* MAIN TEXT */
+
+html[data-sp-theme="light"] :is(
+
+    h1, h2, h3, h4, label
+
+) {
+
+    color: #15283f !important;
+
+}
+
+html[data-sp-theme="light"] :is(
+
+    p, .muted, .subtitle
+
+) {
+
+    color: #506b83;
+
+}
+
+
+/* INPUTS */
+
+html[data-sp-theme="light"] :is(
+
+    input:not([type="checkbox"]):not([type="hidden"]):not([type="radio"]),
+
+    select,
+
+    textarea
+
+) {
+
+    background: #ffffff !important;
+
+    color: #15283f !important;
+
+    border-color: #cad9e7 !important;
+
+}
+
+
+/* TABLES */
+
+html[data-sp-theme="light"] table {
+
+    background: #ffffff;
+
+    color: #15283f;
+
+}
+
+html[data-sp-theme="light"] thead {
+
+    background: #e2ebf3;
+
+    color: #15283f;
+
+}
+
+html[data-sp-theme="light"] td,
+
+html[data-sp-theme="light"] th {
+
+    border-color: #dce5ef !important;
+
+}
+
+
+/* NOTIFICATIONS */
+
+html[data-sp-theme="light"] .notification-details span {
+
+    background: #e6eef5;
+
+    color: #345069;
+
+}
+
+html[data-sp-theme="light"] .notification-content p {
+
+    color: #506b83;
+
+}
+
+
+/* THEME SWITCH */
+
+html[data-sp-theme="light"] .sp-theme-toggle {
+
+    background: #ffffff;
+
+    color: #087e8b;
+
+    border-color: #b6ccdb;
+
+}
+
+html[data-sp-theme="light"] .floor-stat strong,
+
+html[data-sp-theme="light"] .floor-count {
+
+    color: #087e8b;
+
+}
+
+
+@media (max-width: 600px) {
+
+    .sp-theme-toggle {
+
+        right: 12px;
+
+        bottom: 14px;
+
+        padding: 11px;
+
+    }
+
+    .sp-theme-toggle span {
+
+        display: none;
+
+    }
+
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+
+    .sp-theme-toggle {
+
+        transition: none;
+
+    }
+
+}
+/* =====================================
+   SMARTPARK LIGHT MODE CONTRAST FIX
+===================================== */
+
+html[data-sp-theme="light"] {
+
+    --text-primary: #14283f;
+
+    --text-secondary: #405b74;
+
+    --text-muted: #536b82;
+
+    --surface-primary: #ffffff;
+
+    --surface-secondary: #edf4fa;
+
+}
+
+
+/* WELCOME AND ANALYTICS PANELS */
+
+html[data-sp-theme="light"] :is(
+
+    .hero,
+    .workspace-hero,
+    .hero-banner,
+    .welcome-panel,
+    .welcome-card,
+    .welcome-banner,
+    .dashboard-hero,
+    .analytics-panel,
+    .analytics-chart,
+    .analytics-card,
+    .chart-panel,
+    .chart-card,
+    .chart-box,
+    .report-card,
+    .sp-light-contrast-panel
+
+) {
+
+    background: #ffffff !important;
+
+    color: #14283f !important;
+
+    border: 1px solid #d5e1ed !important;
+
+    box-shadow: 0 5px 20px #14283f08 !important;
+
+}
+
+
+/* HEADING CONTRAST */
+
+html[data-sp-theme="light"] :is(
+
+    .hero,
+    .workspace-hero,
+    .hero-banner,
+    .welcome-panel,
+    .analytics-panel,
+    .chart-panel,
+    .sp-light-contrast-panel
+
+) :is(h1, h2, h3, h4) {
+
+    color: #14283f !important;
+
+    -webkit-text-fill-color: #14283f !important;
+
+    text-shadow: none !important;
+
+    opacity: 1 !important;
+
+}
+
+
+/* DESCRIPTION CONTRAST */
+
+html[data-sp-theme="light"] :is(
+
+    .hero,
+    .workspace-hero,
+    .hero-banner,
+    .welcome-panel,
+    .analytics-panel,
+    .chart-panel,
+    .sp-light-contrast-panel
+
+) :is(p, small, .muted, .subtitle, .eyebrow) {
+
+    color: #405b74 !important;
+
+    opacity: 1 !important;
+
+}
+
+
+/* EMPTY STATE TEXT */
+
+html[data-sp-theme="light"] :is(
+
+    .empty-state,
+
+    .empty-message,
+
+    .no-data,
+
+    .chart-empty
+
+) {
+
+    color: #405b74 !important;
+
+}
+
+
+/* STATISTIC LABELS */
+
+html[data-sp-theme="light"] :is(
+
+    .stat-label,
+
+    .metric-label,
+
+    .stat-title,
+
+    .metric-title
+
+) {
+
+    color: #405b74 !important;
+
+    font-weight: 500;
+
+}
+
+
+/* SIDEBAR LABELS */
+
+html[data-sp-theme="light"] .sp-nav-label {
+
+    color: #18354f !important;
+
+    opacity: 1 !important;
+
+}

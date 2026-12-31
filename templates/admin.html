@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1">
+
+    <title>SmartPark | Admin Console</title>
+
+    <link rel="stylesheet"
+          href="/static/style.css">
+
+
+
+    <link rel="stylesheet"
+          href="/static/premium.css">
+
+    <script src="/static/premium.js" defer>
+    </script>
+
+
+<link rel="stylesheet" href="/static/theme.css">
+<script src="/static/theme.js"></script>
+<script src="/static/theme-contrast.js" defer></script>
+
+<link rel="stylesheet" href="/static/language.css">
+<script src="/static/language.js"></script>
+
+<link rel="stylesheet" href="/static/mobile.css">
+<script src="/static/mobile.js" defer></script>
+<link rel="icon" type="image/png" href="/static/images/smartpark-logo.png"></head>
+
+<body>
+
+    <!-- ADMIN SIDEBAR -->
+
+    <header class="app-sidebar">
+
+        <div class="wordmark">
+
+            <span class="logo-mark" style="background:transparent;box-shadow:none;padding:0;overflow:hidden;"><img src="/static/images/smartpark-logo.png" alt="SmartPark" style="width:100%;height:100%;object-fit:contain;display:block;"></span>
+
+            <b>Smart<span>Park</span></b>
+
+        </div>
+
+        <nav class="sidebar-menu">
+
+            <a href="/admin/dashboard"
+               class="sidebar-link active">
+
+                <span class="menu-icon">▦</span>
+
+                Admin Dashboard
+
+            </a>
+
+            <a href="#userManagement"
+               class="sidebar-link">
+
+                <span class="menu-icon">◉</span>
+
+                User Management
+
+            </a>
+
+            <a href="/#explore"
+               class="sidebar-link">
+
+                <span class="menu-icon">⌖</span>
+
+                Find Parking
+
+            </a>
+
+            <a href="/#sessions"
+               class="sidebar-link">
+
+                <span class="menu-icon">↔</span>
+
+                Parking Sessions
+
+            </a>
+
+            <a href="/#analytics"
+               class="sidebar-link">
+
+                Analytics
+
+            </a>
+
+            <a href="/admin/parking"
+               class="sidebar-link">
+
+                <span class="menu-icon">P</span>
+
+                Parking Management
+
+            </a>
+
+<a href="/admin/parking-floors"
+   class="sidebar-link sp-icon-link">
+
+    <span class="sp-nav-icon">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.7"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+            <path d="m12 2 10 5-10 5L2 7z"/>
+
+            <path d="m2 12 10 5 10-5"/>
+
+            <path d="m2 17 10 5 10-5"/>
+
+        </svg>
+
+    </span>
+
+    <span class="sp-nav-label">
+        Floor Management
+    </span>
+
+</a>
+<a href="/admin/advanced-analytics"
+   class="sidebar-link sp-icon-link sp-icon-link">
+
+    <span class="sp-nav-icon">
+
+        <svg
+
+            xmlns="http://www.w3.org/2000/svg"
+
+            viewBox="0 0 24 24"
+
+            fill="none"
+
+            stroke="currentColor"
+
+            stroke-width="1.7"
+
+            stroke-linecap="round"
+
+            stroke-linejoin="round"
+
+            aria-hidden="true"
+
+        >
+
+            <path d="M3 3v18h18"/>
+
+            <rect x="6" y="12" width="3" height="5" rx="1"/>
+
+            <rect x="11" y="8" width="3" height="9" rx="1"/>
+
+            <rect x="16" y="4" width="3" height="13" rx="1"/>
+
+        </svg>
+
+    </span>
+
+    <span class="sp-nav-label">
+
+        Advanced Analytics
+
+    </span>
+
+</a>
+
+
+
+<a href="/admin/gate"
+               class="sidebar-link">
+
+                <span class="menu-icon">P</span>Gate Control</a>
+<a href="/admin/demand"
+               class="sidebar-link">
+
+                <span class="menu-icon">P</span>ML Demand Prediction</a>
+
+<a href="{{ url_for('automation_admin') }}"
+
+   class="sidebar-link automation-nav-link">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+
+         width="22"
+
+         height="22"
+
+         viewBox="0 0 24 24"
+
+         fill="none"
+
+         stroke="currentColor"
+
+         stroke-width="1.7"
+
+         stroke-linecap="round"
+
+         stroke-linejoin="round"
+
+         aria-hidden="true">
+
+        <rect x="6" y="6" width="12" height="12"
+              rx="2"/>
+
+        <rect x="10" y="10" width="4" height="4"/>
+
+        <path d="M9 3v3 M15 3v3
+
+                 M9 18v3 M15 18v3
+
+                 M3 9h3 M3 15h3
+
+                 M18 9h3 M18 15h3"/>
+
+    </svg>
+
+    <span>Automation Control</span>
+
+</a>
+
+
+
+            <a href="#auditLogs"
+               class="sidebar-link">
+
+                Audit Logs
+
+            </a>
+
+            <a href="/#profile"
+               class="sidebar-link">
+
+                My Profile
+
+            </a>
+
+<a href="{{ url_for('settings_page') }}"
+
+   class="sidebar-link settings-nav-link">
+
+    <span class="menu-icon">
+
+        <svg xmlns="http://www.w3.org/2000/svg"
+
+             width="22"
+
+             height="22"
+
+             viewBox="0 0 24 24"
+
+             fill="none"
+
+             stroke="currentColor"
+
+             stroke-width="1.7"
+
+             stroke-linecap="round"
+
+             stroke-linejoin="round"
+
+             aria-hidden="true">
+
+            <circle cx="12" cy="12" r="3"/>
+
+            <path d="M12 2v4
+
+                     M12 18v4
+
+                     M2 12h4
+
+                     M18 12h4
+
+                     M4.9 4.9l2.8 2.8
+
+                     M16.3 16.3l2.8 2.8
+
+                     M19.1 4.9l-2.8 2.8
+
+                     M7.7 16.3l-2.8 2.8"/>
+
+            <circle cx="12" cy="12" r="7"/>
+
+        </svg>
+
+    </span>
+
+    <span>Settings</span>
+
+</a>
+
+
+
+        
+            <a href="/parking-catalog"
+               class="sidebar-link">
+
+                <span class="menu-icon">?</span>
+
+                Tamil Nadu Parking
+
+            </a>
+
+</nav>
+
+
+        <div class="sidebar-bottom">
+
+            <span class="tag">
+
+                <i></i>
+
+                Administrator
+
+            </span>
+
+            <form method="POST" action="/logout">
+
+                <input
+                    type="hidden"
+                    name="csrf_token"
+                    value="{{ csrf_token() }}"
+                >
+
+                <button type="submit"
+                        class="logout">
+
+                    Sign out
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN ADMIN CONSOLE -->
+
+    <main>
+
+        <div class="dashboard-topbar">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    SMARTPARK / ADMIN CONSOLE
+
+                </p>
+
+                <h1>Admin Dashboard</h1>
+
+            </div>
+
+            <a class="avatar" href="/#profile">
+
+                {{ g.user.name[0] | upper }}
+
+            </a>
+
+        </div>
+
+
+        <div class="overview-banner">
+
+            <div>
+
+                <p class="eyebrow">
+
+                    MANAGEMENT WORKSPACE
+
+                </p>
+
+                <h2>
+
+                    Welcome, {{ g.user.name }}
+
+                </h2>
+
+                <p>
+
+                    Manage user access,
+                    parking operations
+                    and security activity.
+
+                </p>
+
+            </div>
+
+            <div class="hero-mark">
+
+                A
+
+            </div>
+
+        </div>
+
+
+        <!-- DATABASE STATISTICS -->
+
+        <div class="analytics-grid">
+
+            <div class="analytics-card">
+
+                <p>Total Users</p>
+
+                <h2>{{ stats.total_users }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Active Accounts</p>
+
+                <h2>{{ stats.active_users }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Disabled Accounts</p>
+
+                <h2>{{ stats.disabled_users }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Parking Operators</p>
+
+                <h2>{{ stats.operators }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Total Parking Sessions</p>
+
+                <h2>{{ parking.total_sessions }}</h2>
+
+            </div>
+
+            <div class="analytics-card">
+
+                <p>Active Parking Sessions</p>
+
+                <h2>{{ parking.active_sessions }}</h2>
+
+            </div>
+
+        </div>
+
+
+        <!-- NOTIFICATION MESSAGES -->
+
+        {% with messages = get_flashed_messages(
+            with_categories=true
+        ) %}
+
+            {% for category, message in messages %}
+
+                <div class="admin-message {{ category }}"
+                     role="status">
+
+                    {{ message }}
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+
+        <!-- USER MANAGEMENT -->
+
+        <section id="userManagement"
+                 class="history-section admin-section">
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>User Management</h2>
+
+                    <p>
+
+                        Manage account status
+                        and role-based access.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- SEARCH USERS -->
+
+            <form method="GET"
+                  action="/admin/dashboard"
+                  class="admin-search">
+
+                <input
+                    type="search"
+                    name="q"
+                    value="{{ search }}"
+                    placeholder="Search name or email"
+                >
+
+                <button type="submit">
+
+                    Search
+
+                </button>
+
+                <a href="/admin/dashboard"
+                   class="secondary">
+
+                    Clear
+
+                </a>
+
+            </form>
+
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>ID</th>
+
+                            <th>Name</th>
+
+                            <th>Email</th>
+
+                            <th>Verified</th>
+
+                            <th>Current Role</th>
+
+                            <th>Status</th>
+
+                            <th>Manage</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in users %}
+
+                            <tr>
+
+                                <td>{{ user.id }}</td>
+
+                                <td>{{ user.name }}</td>
+
+                                <td>{{ user.email }}</td>
+
+                                <td>
+
+                                    {% if user.email_verified %}
+
+                                        Verified
+
+                                    {% else %}
+
+                                        Pending
+
+                                    {% endif %}
+
+                                </td>
+
+                                <td>
+
+                                    <span class="role-badge">
+
+                                        {{ user.role }}
+
+                                    </span>
+
+                                </td>
+
+                                <td>
+
+                                    {% if user.active %}
+
+                                        <span class="status-active">
+
+                                            Active
+
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="status-disabled">
+
+                                            Disabled
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+
+                                    {% if user.role != "admin" %}
+
+                                        <form
+
+                                            method="POST"
+
+                                            action="/admin/users/{{ user.id }}/update"
+
+                                            class="admin-user-form"
+
+                                        >
+
+                                            <input
+                                                type="hidden"
+                                                name="csrf_token"
+                                                value="{{ csrf_token() }}"
+                                            >
+
+                                            <select name="role">
+
+                                                <option
+                                                    value="customer"
+
+                                                    {% if user.role == "customer" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+
+                                                    Customer
+
+                                                </option>
+
+                                                <option
+                                                    value="operator"
+
+                                                    {% if user.role == "operator" %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+
+                                                    Operator
+
+                                                </option>
+
+                                            </select>
+
+
+                                            <select name="active">
+
+                                                <option
+                                                    value="1"
+
+                                                    {% if user.active %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+
+                                                    Active
+
+                                                </option>
+
+                                                <option
+                                                    value="0"
+
+                                                    {% if not user.active %}
+                                                        selected
+                                                    {% endif %}
+                                                >
+
+                                                    Disabled
+
+                                                </option>
+
+                                            </select>
+
+
+                                            <button type="submit">
+
+                                                Save
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="role-badge">
+
+                                            Protected
+
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="7">
+
+                                    No matching users found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+        <!-- SECURITY AUDIT LOGS -->
+
+        <section id="auditLogs"
+                 class="history-section admin-section">
+
+            <div class="history-heading">
+
+                <div>
+
+                    <h2>Security Audit Logs</h2>
+
+                    <p>
+
+                        Latest 50 recorded security events.
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="history-table-wrapper">
+
+                <table class="history-table">
+
+                    <thead>
+
+                        <tr>
+
+                            <th>Event ID</th>
+
+                            <th>User</th>
+
+                            <th>Activity</th>
+
+                            <th>Date & Time</th>
+
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for log in logs %}
+
+                            <tr>
+
+                                <td>{{ log.id }}</td>
+
+                                <td>
+
+                                    {{ log.name or "System / Unknown" }}
+
+                                </td>
+
+                                <td>{{ log.event }}</td>
+
+                                <td data-time="{{ log.created_at }}">
+
+                                    {{ log.created_at }}
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="4">
+
+                                    No security events recorded.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <footer>
+
+        SmartPark Administration ·
+        Local prototype management
+
+    </footer>
+
+
+    <script>
+
+        document.querySelectorAll("[data-time]")
+
+            .forEach(element => {
+
+                const date = new Date(
+
+                    Number(element.dataset.time) * 1000
+
+                );
+
+                element.textContent =
+
+                    date.toLocaleString("en-IN", {
+
+                        timeZone: "Asia/Kolkata"
+
+                    });
+
+            });
+
+    </script>
+
+
+<script src="/static/admin-sidebar-icons.js"></script>
+</body>
+
+</html>
