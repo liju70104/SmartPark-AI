@@ -31,6 +31,94 @@
 
 </div>
 
+
+<!-- SMARTPARK CLOUD UPGRADE -->
+
+## &#127760; Live Cloud Deployment
+
+[![Launch SmartPark AI](https://img.shields.io/badge/Launch-SmartPark%20AI-14B8A6?style=for-the-badge)](https://smartpark-ai-u5zh.onrender.com)
+
+![Render](https://img.shields.io/badge/Hosting-Render-46E3B7?style=for-the-badge&logo=render)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?style=for-the-badge&logo=postgresql)
+![Neon](https://img.shields.io/badge/Cloud%20Database-Neon-00E699?style=for-the-badge)
+![Brevo](https://img.shields.io/badge/Email-Brevo-009B72?style=for-the-badge)
+![Cloudflare](https://img.shields.io/badge/Security-Cloudflare-F38020?style=for-the-badge&logo=cloudflare)
+![Gunicorn](https://img.shields.io/badge/Server-Gunicorn-499848?style=for-the-badge)
+
+**Live Website:** https://smartpark-ai-u5zh.onrender.com
+
+## &#127959; Cloud Architecture
+
+```mermaid
+flowchart TD
+    A[Customer] --> C[SmartPark Interface]
+    B[Administrator] --> C
+    C --> D[Render Hosting]
+    D --> E[Gunicorn and Flask]
+    E --> F[(Neon PostgreSQL)]
+    E --> G[Cloudflare Turnstile]
+    E --> H[Brevo Email API]
+    E --> I[AI and ML Engine]
+    E --> J[Booking Automation]
+    E --> K[OpenStreetMap]
+    H --> L[Premium OTP Email]
+```
+
+## &#128640; Technology Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | HTML, CSS, JavaScript, Jinja2 |
+| Backend | Python, Flask |
+| Server | Gunicorn |
+| Local Database | SQLite |
+| Cloud Database | Neon PostgreSQL |
+| Hosting | Render |
+| Email | Brevo API |
+| CAPTCHA | Cloudflare Turnstile |
+| Machine Learning | Scikit-learn |
+| Computer Vision | OpenCV |
+| Version Control | Git and GitHub |
+
+## &#128274; Security Features
+
+- Role-based access control
+- Email OTP authentication
+- Cloudflare CAPTCHA
+- CSRF protection
+- Secure password hashing
+- OTP expiry and rate limiting
+- HTTPS cloud deployment
+- Environment-based secret management
+
+## &#129514; Verified Testing
+
+| Test | Result |
+|---|---|
+| Database bridge tests | 5/5 Passed |
+| PostgreSQL smoke test | Passed |
+| Booking transition test | Passed |
+| Customer login | Manually verified |
+| Administrator login | Manually verified |
+| Advanced analytics | Manually verified |
+| Premium OTP email | Manually verified |
+| Booking email mock tests | 3/3 Passed |
+| Live application deployment | Successful |
+
+Full booking notification delivery remains
+subject to final end-to-end verification.
+
+## Deployment Scope
+
+SmartPark AI is an academic software prototype.
+External parking availability is not guaranteed.
+Free cloud hosting may sleep during inactivity.
+Production-scale performance is not guaranteed.
+
+---
+
+
+
 ---
 
 <a id="overview"></a>

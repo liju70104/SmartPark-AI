@@ -2,6 +2,7 @@ import re
 import sqlite3
 import time
 import secrets
+from booking_email import notify_booking_event
 
 from flask import (
     g, request, render_template,
@@ -359,6 +360,13 @@ def install_booking(app, db):
             return redirect(url_for("bookings_home"))
 
 
+        notify_booking_event(
+            db,
+            g.user["id"],
+            reference,
+            "reserved"
+        )
+
         flash("Booking successful: " + reference)
 
         return redirect(url_for("bookings_home"))
@@ -420,6 +428,13 @@ def install_booking(app, db):
 
             """, (booking["slot_id"],))
 
+
+        notify_booking_event(
+            db,
+            g.user["id"],
+            booking["reference"],
+            "cancelled"
+        )
 
         flash("Booking cancelled successfully.")
 
