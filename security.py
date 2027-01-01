@@ -67,7 +67,72 @@ def verify_otp(challenge_id, entered_otp, stored_hash):
 
 # REAL EMAIL OTP DELIVERY
 
+
 def send_email_otp(recipient, otp):
+
+    provider = os.getenv(
+        "EMAIL_PROVIDER", "smtp"
+    ).strip().lower()
+
+    if provider == "smtp":
+        return send_smtp_otp(recipient, otp)
+
+    if provider != "brevo":
+        raise RuntimeError("Unsupported email provider.")
+
+    api_key = os.getenv("BREVO_API_KEY")
+    sender_email = os.getenv("BREVO_SENDER_EMAIL")
+    sender_name = os.getenv(
+        "BREVO_SENDER_NAME", "SmartPark AI"
+    )
+
+    if not api_key or not sender_email:
+        raise RuntimeError("Brevo configuration missing.")
+
+    payload = {
+        "sender": {
+            "name": sender_name,
+            "email": sender_email
+        },
+        "to": [
+            {"email": recipient}
+        ],
+        "subject": "SmartPark Security Verification",
+        "textContent": (
+            f"Your SmartPark verification code is: {otp}\n\n"
+            "This code expires in 5 minutes.\n"
+            "Never share this code with anyone."
+        )
+    }
+
+    try:
+        response = requests.post(
+            "https://api.brevo.com/v3/smtp/email",
+            headers={
+                "api-key": api_key,
+                "accept": "application/json",
+                "content-type": "application/json"
+            },
+            json=payload,
+            timeout=15,
+            allow_redirects=False
+        )
+
+        if response.status_code != 201:
+            raise RuntimeError(
+                f"Brevo email delivery failed: HTTP {response.status_code}"
+            )
+
+        print("[EMAIL] Brevo accepted OTP email")
+
+    except requests.RequestException:
+        raise RuntimeError(
+            "Brevo email service unavailable."
+        ) from None
+
+
+def send_smtp_otp(recipient, otp):
+
 
     smtp_host = os.getenv("SMTP_HOST")
 

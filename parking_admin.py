@@ -64,6 +64,8 @@ def install_parking_admin(app, db):
                 location_id INTEGER NOT NULL,
 
                 label TEXT NOT NULL COLLATE NOCASE,
+                floor TEXT,
+                ev_zone INTEGER NOT NULL DEFAULT 0,
 
                 vehicle_type TEXT NOT NULL,
 

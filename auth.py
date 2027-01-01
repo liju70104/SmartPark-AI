@@ -54,6 +54,9 @@ def install_auth(app, db):
 
     key_file = Path(app.root_path) / ".smartpark-key"
 
+    if os.getenv("DATABASE_URL") and not os.getenv("SMARTPARK_SECRET_KEY"):
+        raise RuntimeError("SMARTPARK_SECRET_KEY must be configured for cloud use.")
+
     if not os.getenv("SMARTPARK_SECRET_KEY"):
 
         try:

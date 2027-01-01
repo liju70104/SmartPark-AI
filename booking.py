@@ -37,7 +37,10 @@ def install_booking(app, db):
                 estimated_amount INTEGER NOT NULL,
 
                 status TEXT NOT NULL DEFAULT 'reserved'
-                    CHECK(status IN ('reserved', 'cancelled')),
+                    CHECK(status IN ('reserved', 'cancelled', 'checked_in', 'completed')),
+
+                entry_at INTEGER,
+                exit_at INTEGER,
 
                 created_at INTEGER NOT NULL,
 

@@ -343,6 +343,34 @@
 
     </script>
 
+<script id="otp-submit-protection">
+document.addEventListener("DOMContentLoaded", function () {
+    const form = document.querySelector(
+        'form[action="/verify-otp"]'
+    );
+
+    if (!form) return;
+
+    let submitting = false;
+
+    form.addEventListener("submit", function (event) {
+        if (submitting) {
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            return;
+        }
+
+        submitting = true;
+
+        const button = document.getElementById("verifyButton");
+
+        if (button) {
+            button.disabled = true;
+            button.setAttribute("aria-busy", "true");
+        }
+    }, true);
+});
+</script>
 </body>
 
 </html>

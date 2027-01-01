@@ -15,6 +15,7 @@ import uuid
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from contextlib import contextmanager
+from database import connect_database, prepare_postgres
 from xml.sax.saxutils import escape
 
 from flask import (
@@ -72,29 +73,8 @@ last = 0
 
 @contextmanager
 def db():
-
-    connection = sqlite3.connect(
-        DB,
-        timeout=15
-    )
-
-    connection.row_factory = sqlite3.Row
-
-    try:
-
+    with connect_database(DB) as connection:
         yield connection
-
-        connection.commit()
-
-    except Exception:
-
-        connection.rollback()
-
-        raise
-
-    finally:
-
-        connection.close()
 
 
 # ==============================================
@@ -181,6 +161,7 @@ def init_db():
 
 # Initialize database on import and direct execution
 
+prepare_postgres(db)
 init_db()
 
 
