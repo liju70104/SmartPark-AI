@@ -220,98 +220,50 @@
 
 
 
-    function translateInterface() {
+    const textTargets = "nav a, aside a, .sidebar a, .sp-nav-label, h1, h2, h3, h4, button, label, .stat-label, .metric-label";
 
-        document.documentElement.lang = language;
-
-
-        const elements = document.querySelectorAll(
-
-            "nav a, aside a, .sidebar a, " +
-
-            ".sp-nav-label, h1, h2, h3, h4, " +
-
-            "button, label, .stat-label, .metric-label"
-
-        );
-
-
-        elements.forEach(element => {
-
-            if (element.id === "spLanguageToggle") {
-
-                return;
-
-            }
-
-
-            const walker = document.createTreeWalker(
-
-                element,
-
-                NodeFilter.SHOW_TEXT
-
-            );
-
-
-            let node;
-
-
-            while (node = walker.nextNode()) {
-
-                const current = node.nodeValue.trim();
-
-                if (!current) continue;
-
-
-                const saved = originals.get(node);
-
-
-                if (saved &&
-
-                    current !== saved &&
-
-                    current !== dictionary[saved]) {
-
-                    originals.delete(node);
-
-                }
-
-
-                if (!originals.has(node) &&
-
-                    Object.hasOwn(dictionary, current)) {
-
-                    originals.set(node, current);
-
-                }
-
-
-                const original = originals.get(node);
-
-                if (!original) continue;
-
-
-                const translated = language === "ta"
-
-                    ? dictionary[original]
-
-                    : original;
-
-
-                if (node.nodeValue.trim() !== translated) {
-
-                    node.nodeValue = translated;
-
-                }
-
-            }
-
-        });
-
+    function translateNode(node) {
+        const parent = node.parentElement;
+        if (!parent || parent.closest("#spLanguageToggle, .sp-mobile-menu, [lang='ta']:not(html)")) return;
+        const current = node.nodeValue.trim();
+        if (!current) return;
+        const saved = originals.get(node);
+        if (saved && current !== saved && current !== dictionary[saved]) originals.delete(node);
+        if (!originals.has(node) && Object.hasOwn(dictionary, current)) originals.set(node, current);
+        const original = originals.get(node);
+        if (!original) return;
+        const translated = language === "ta" ? dictionary[original] : original;
+        if (current !== translated) node.nodeValue = translated;
     }
 
+    function translateElement(element) {
+        if (!element || !element.isConnected) return;
+        if (element.matches("#spLanguageToggle, .sp-mobile-menu")) return;
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node;
+        while ((node = walker.nextNode())) translateNode(node);
+    }
 
+    function translateInterface() {
+        // A same-value attribute write triggered the mobile toolbar observer,
+        // which rebuilt the menu and triggered the language observer again.
+        if (document.documentElement.lang !== language) document.documentElement.lang = language;
+        document.querySelectorAll(textTargets).forEach(translateElement);
+    }
+
+    function collectAdded(node, targets) {
+        if (node.nodeType === Node.TEXT_NODE) {
+            const parent = node.parentElement;
+            if (parent?.closest(textTargets) && (Object.hasOwn(dictionary, node.nodeValue.trim()) || originals.has(node))) {
+                targets.add(node);
+            }
+        } else if (node.nodeType === Node.ELEMENT_NODE) {
+            if (node.matches(textTargets)) targets.add(node);
+            // A dynamic nested label or span might be inside an existing button.
+            else if (node.closest(textTargets)) targets.add(node);
+            else node.querySelectorAll(textTargets).forEach(el => targets.add(el));
+        }
+    }
 
     function initialize() {
 
@@ -423,34 +375,30 @@
 
 
         let pending = false;
+        const targets = new Set();
 
-
-        const observer = new MutationObserver(() => {
-
-            if (pending) return;
-
+        const observer = new MutationObserver(records => {
+            // New content is originally English; no scans are needed in English mode.
+            if (language !== "ta") return;
+            for (const record of records) {
+                if (record.type === "characterData") collectAdded(record.target, targets);
+                else for (const added of record.addedNodes) collectAdded(added, targets);
+            }
+            if (!targets.size || pending) return;
             pending = true;
-
             requestAnimationFrame(() => {
-
                 pending = false;
-
-                translateInterface();
-
+                const changed = [...targets];
+                targets.clear();
+                if (language !== "ta") return;
+                for (const item of changed) {
+                    if (!item.isConnected) continue;
+                    if (item.nodeType === Node.TEXT_NODE) translateNode(item);
+                    else translateElement(item);
+                }
             });
-
         });
-
-
-        observer.observe(document.body, {
-
-            childList: true,
-
-            subtree: true,
-
-            characterData: true
-
-        });
+        observer.observe(document.body, {childList: true, subtree: true, characterData: true});
 
     }
 
@@ -461,13 +409,13 @@
 
             "DOMContentLoaded",
 
-            () => setTimeout(initialize, 0)
+            initialize
 
         );
 
     } else {
 
-        setTimeout(initialize, 0);
+        initialize();
 
     }
 

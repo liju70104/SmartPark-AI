@@ -181,7 +181,14 @@
         let pending = false;
 
 
-        new MutationObserver(() => {
+        new MutationObserver(records => {
+
+            // Text-only timer updates and menu-control rerenders do not add headings.
+            const headingSelector = "h1, h2, h3, h4, .chart-title, .analytics-title";
+            if (!records.some(record => [...record.addedNodes].some(node =>
+                node.nodeType === Node.ELEMENT_NODE &&
+                (node.matches(headingSelector) || node.querySelector(headingSelector))
+            ))) return;
 
             if (
 

@@ -119,14 +119,62 @@ class Cursor:
             yield self._row(values)
 
 
+from threading import Lock
+import atexit
+
+_pool = None
+_pool_url = None
+_pool_lock = Lock()
+
+
+def get_postgres_pool(url):
+    global _pool, _pool_url
+
+    with _pool_lock:
+        if _pool is None:
+            from psycopg_pool import ConnectionPool
+
+            _pool = ConnectionPool(
+                conninfo=url,
+                min_size=1,
+                max_size=4,
+                timeout=15,
+                max_idle=300,
+                max_lifetime=1800,
+                kwargs={
+                    "connect_timeout": 15,
+                    "prepare_threshold": None
+                },
+                check=ConnectionPool.check_connection,
+                open=True
+            )
+
+            _pool_url = url
+            atexit.register(_pool.close)
+
+        if _pool_url != url:
+            raise RuntimeError(
+                "Database configuration changed. Restart SmartPark."
+            )
+
+        return _pool
+
+
 class PostgresConnection:
     def __init__(self, url):
         import psycopg
+        from psycopg_pool import PoolTimeout
+
         self._driver = psycopg
+        self._pool = get_postgres_pool(url)
+
         try:
-            self._conn = psycopg.connect(url, connect_timeout=15)
-        except psycopg.Error:
-            raise sqlite3.OperationalError("PostgreSQL connection failed") from None
+            self._conn = self._pool.getconn()
+        except (psycopg.Error, PoolTimeout):
+            raise sqlite3.OperationalError(
+                "PostgreSQL connection failed"
+            ) from None
+
         self._locked = False
 
     @property
@@ -206,7 +254,10 @@ class PostgresConnection:
         self._locked = False
 
     def close(self):
-        self._conn.close()
+        if self._conn is not None:
+            conn = self._conn
+            self._conn = None
+            self._pool.putconn(conn)
 
 
 @contextmanager

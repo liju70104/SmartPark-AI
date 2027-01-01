@@ -1,370 +1,108 @@
+/* SmartPark mobile navigation and responsive tools; no application/API changes. */
 (() => {
-
-    function initializeMobileMenu() {
-
-        const sidebar = Array.from(
-
-            document.querySelectorAll(
-
-                "aside, .sidebar, .workspace-sidebar, " +
-
-                ".app-sidebar, .dashboard-sidebar, " +
-
-                "[class*='sidebar']"
-
-            )
-
-        ).find(element =>
-
-            element.querySelectorAll("a").length >= 3
-
-        );
-
-
-        if (!sidebar) {
-
-            return;
-
-        }
-
-
-        document.body.classList.add(
-
-            "sp-mobile-enhanced"
-
-        );
-
-
-        sidebar.classList.add(
-
-            "sp-mobile-sidebar"
-
-        );
-
-
-        if (!sidebar.id) {
-
-            sidebar.id = "spMobileSidebar";
-
-        }
-
-
-        const parent = sidebar.parentElement;
-
-
-        if (parent !== document.body) {
-
-            parent.classList.add("sp-mobile-shell");
-
-        }
-
-
-        Array.from(parent.children).forEach(child => {
-
-            if (
-
-                child !== sidebar &&
-
-                (
-
-                    child.matches(
-
-                        "main, .workspace-main, .main-content, " +
-
-                        ".dashboard-main, .workspace-content"
-
-                    )
-
-                    || child.querySelector("main")
-
-                )
-
-            ) {
-
-                child.classList.add("sp-mobile-main");
-
-            }
-
-        });
-
-
+    "use strict";
+    function initialize() {
+        if (document.getElementById("spMobileToolbar")) return;
+        const mobile = window.matchMedia("(max-width: 900px)");
+        const sidebar = document.querySelector(".app-sidebar");
+        const body = document.body;
+        const toolbar = document.createElement("div");
+        toolbar.id = "spMobileToolbar";
+        toolbar.className = "sp-mobile-toolbar";
+        toolbar.setAttribute("role", "group");
+        toolbar.setAttribute("aria-label", "Mobile controls");
+        const tools = document.createElement("div");
+        tools.className = "sp-mobile-tools-group";
         const toggle = document.createElement("button");
-
-
         toggle.type = "button";
-
         toggle.className = "sp-mobile-menu";
-
-        toggle.setAttribute(
-
-            "aria-label",
-
-            "Open navigation menu"
-
-        );
-
-        toggle.setAttribute(
-
-            "aria-expanded",
-
-            "false"
-
-        );
-
-        toggle.setAttribute(
-
-            "aria-controls",
-
-            sidebar.id
-
-        );
-
-
-        const menuIcon = `
-
-            <svg
-
-                viewBox="0 0 24 24"
-
-                fill="none"
-
-                stroke="currentColor"
-
-                stroke-width="2"
-
-                stroke-linecap="round"
-
-                aria-hidden="true"
-
-            >
-
-                <path d="M3 6h18M3 12h18M3 18h18"/>
-
-            </svg>
-
-        `;
-
-
-        const closeIcon = `
-
-            <svg
-
-                viewBox="0 0 24 24"
-
-                fill="none"
-
-                stroke="currentColor"
-
-                stroke-width="2"
-
-                stroke-linecap="round"
-
-                aria-hidden="true"
-
-            >
-
-                <path d="M5 5l14 14M19 5L5 19"/>
-
-            </svg>
-
-        `;
-
-
-        toggle.innerHTML = menuIcon;
-
-
+        const tamil = () => document.documentElement.lang === "ta";
+        const icon = (open) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="' +
+            (open ? "M5 5l14 14M19 5L5 19" : "M3 6h18M3 12h18M3 18h18") +
+            '"/></svg><span>' + (tamil() ? (open ? "மூடு" : "மெனு") : (open ? "Close" : "Menu")) + "</span>";
         const overlay = document.createElement("div");
-
         overlay.className = "sp-mobile-overlay";
-
-
-        document.body.append(
-
-            overlay,
-
-            toggle
-
-        );
-
-
-        const mobile = window.matchMedia(
-
-            "(max-width: 768px)"
-
-        );
-
-
-        function closeMenu(returnFocus = false) {
-
-            document.body.classList.remove(
-
-                "sp-mobile-nav-open"
-
-            );
-
-
-            toggle.innerHTML = menuIcon;
-
-
-            toggle.setAttribute(
-
-                "aria-expanded",
-
-                "false"
-
-            );
-
-
-            toggle.setAttribute(
-
-                "aria-label",
-
-                "Open navigation menu"
-
-            );
-
-
+        overlay.setAttribute("aria-hidden", "true");
+        const existingControls = Array.from(document.querySelectorAll(".sp-theme-toggle,.sp-language-toggle"));
+        const originals = existingControls.map(el => ({ el, parent: el.parentNode, next: el.nextSibling }));
+        if (sidebar) {
+            sidebar.id ||= "spMobileSidebar";
+            sidebar.classList.add("sp-mobile-sidebar");
+            body.classList.add("sp-mobile-enhanced");
+            if (sidebar.parentElement !== body) sidebar.parentElement.classList.add("sp-mobile-shell");
+            Array.from(sidebar.parentElement.children).forEach(el => {
+                if (el !== sidebar && el.matches("main,.workspace-main,.dashboard-main,.main-content,.workspace-content")) el.classList.add("sp-mobile-main");
+            });
+            toggle.setAttribute("aria-controls", sidebar.id);
+            toolbar.append(toggle);
+        }
+        toolbar.append(tools);
+        body.append(overlay, toolbar);
+        function opened() { return body.classList.contains("sp-mobile-nav-open"); }
+        function close(restore = false) {
+            body.classList.remove("sp-mobile-nav-open");
+            if (!sidebar) return;
+            toggle.innerHTML = icon(false);
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.setAttribute("aria-label", tamil() ? "மெனுவை திறக்கவும்" : "Open navigation menu");
+            if (restore && mobile.matches) toggle.focus();
             sidebar.inert = mobile.matches;
-
-
-            if (returnFocus && mobile.matches) {
-
-                toggle.focus();
-
-            }
-
         }
-
-
-        function openMenu() {
-
-            if (!mobile.matches) return;
-
-
+        function open() {
+            if (!sidebar || !mobile.matches) return;
             sidebar.inert = false;
-
-
-            document.body.classList.add(
-
-                "sp-mobile-nav-open"
-
-            );
-
-
-            toggle.innerHTML = closeIcon;
-
-
-            toggle.setAttribute(
-
-                "aria-expanded",
-
-                "true"
-
-            );
-
-
-            toggle.setAttribute(
-
-                "aria-label",
-
-                "Close navigation menu"
-
-            );
-
-
-            sidebar.querySelector("a, button")?.focus();
-
+            body.classList.add("sp-mobile-nav-open");
+            toggle.innerHTML = icon(true);
+            toggle.setAttribute("aria-expanded", "true");
+            toggle.setAttribute("aria-label", tamil() ? "மெனுவை மூடவும்" : "Close navigation menu");
+            sidebar.querySelector("a,button")?.focus({preventScroll: true});
         }
-
-
-        toggle.addEventListener("click", () => {
-
-            if (document.body.classList.contains(
-
-                "sp-mobile-nav-open"
-
-            )) {
-
-                closeMenu(true);
-
+        function update() {
+            close();
+            if (mobile.matches && (sidebar || existingControls.length)) {
+                body.classList.add("sp-mobile-tools");
+                toolbar.hidden = false;
+                existingControls.forEach(el => tools.append(el));
             } else {
-
-                openMenu();
-
+                body.classList.remove("sp-mobile-tools");
+                toolbar.hidden = true;
+                originals.slice().reverse().forEach(({el,parent,next}) => {
+                    if (next && next.parentNode === parent) parent.insertBefore(el,next);
+                    else parent.append(el);
+                });
             }
-
+        }
+        toggle.addEventListener("click", () => opened() ? close(true) : open());
+        overlay.addEventListener("click", () => close(true));
+        document.addEventListener("keydown", e => {
+            if (e.key === "Escape" && opened()) close(true);
         });
-
-
-        overlay.addEventListener(
-
-            "click",
-
-            () => closeMenu(true)
-
-        );
-
-
-        document.addEventListener("keydown", event => {
-
-            if (
-
-                event.key === "Escape" &&
-
-                document.body.classList.contains(
-
-                    "sp-mobile-nav-open"
-
-                )
-
-            ) {
-
-                closeMenu(true);
-
-            }
-
+        sidebar?.addEventListener("click", e => {
+            if (mobile.matches && e.target.closest("a")) close(true);
         });
+        if (sidebar && typeof MutationObserver !== "undefined") {
+            let previousLanguage = document.documentElement.lang;
+            new MutationObserver(() => {
+                const nextLanguage = document.documentElement.lang;
+                if (previousLanguage === nextLanguage) return;
+                previousLanguage = nextLanguage;
+                toggle.innerHTML = icon(opened());
+                toggle.setAttribute("aria-label", tamil()
+                    ? (opened() ? "மெனுவை மூடவும்" : "மெனுவை திறக்கவும்")
+                    : (opened() ? "Close navigation menu" : "Open navigation menu"));
+            }).observe(document.documentElement, {attributes: true, attributeFilter: ["lang"]});
+        }
+        window.addEventListener("pageshow", update);
+        if (mobile.addEventListener) mobile.addEventListener("change", update);
+        else mobile.addListener(update);
+        update();
 
-
-        sidebar.addEventListener("click", event => {
-
-            if (event.target.closest("a") && mobile.matches) {
-
-                closeMenu();
-
-            }
-
+        /* Existing scroll wrappers stay in place, and are keyboard-scrollable. */
+        document.querySelectorAll(".history-table-wrapper,.booking-table-wrapper,.analytics-table-wrapper,.table-wrapper,.table-responsive").forEach(el => {
+            if (!el.hasAttribute("tabindex")) el.setAttribute("tabindex", "0");
+            if (!el.hasAttribute("aria-label")) el.setAttribute("aria-label", "Scrollable table");
         });
-
-
-        mobile.addEventListener(
-
-            "change",
-
-            () => closeMenu()
-
-        );
-
-
-        closeMenu();
-
     }
-
-
-    if (document.readyState === "loading") {
-
-        document.addEventListener(
-
-            "DOMContentLoaded",
-
-            initializeMobileMenu
-
-        );
-
-    } else {
-
-        initializeMobileMenu();
-
-    }
-
+    if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize);
+    else initialize();
 })();

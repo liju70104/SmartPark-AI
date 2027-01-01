@@ -27,3 +27,5 @@ urllib3==2.8.1
 Werkzeug==3.1.9
 psycopg[binary]>=3.2,<4
 gunicorn>=23,<24
+
+psycopg-pool==3.3.4

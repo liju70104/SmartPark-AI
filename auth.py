@@ -399,6 +399,10 @@ def install_auth(app, db):
 
         g.user = None
 
+        if request.endpoint == "static":
+
+            return
+
         token = session.get("auth_token")
 
         if token:
@@ -434,10 +438,6 @@ def install_auth(app, db):
                     int(time.time())
 
                 )).fetchone()
-
-        if request.endpoint == "static":
-
-            return
 
         if request.method in (
             "POST", "PUT", "PATCH", "DELETE"
