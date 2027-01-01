@@ -112,7 +112,7 @@ def install_analytics_export(app, db):
                         SUM(
                             CASE
                                 WHEN finish IS NOT NULL
-                                AND finish != ''
+                                AND CAST(finish AS TEXT) != ''
                                 THEN COALESCE(amount, 0)
                                 ELSE 0
                             END

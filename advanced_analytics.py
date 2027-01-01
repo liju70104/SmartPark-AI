@@ -160,7 +160,7 @@ def install_advanced_analytics(app, db):
                         SUM(
                             CASE
                                 WHEN finish IS NOT NULL
-                                AND finish != ''
+                                AND CAST(finish AS TEXT) != ''
                                 THEN COALESCE(amount, 0)
                                 ELSE 0
                             END
