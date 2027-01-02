@@ -281,6 +281,25 @@ external operator data are not fabricated.
 OpenStreetMap contributors are credited for the underlying map data.
 
 ---
+### 🗺️ Intelligent Parking Explorer
+
+- Automatic nearby parking discovery
+- Adjustable search radius from 1 to 20 km
+- Vehicle and parking filters
+- Interactive maps and parking details
+- Smart parking recommendations
+- Favourite parking locations
+- Integrated parking reservations
+
+### 🚘 Smart Parking Sessions
+
+- Real-time parking duration tracking
+- Automatic parking charge estimation
+- QR-based entry and exit verification
+- Active and completed session management
+- Parking slot and vehicle information
+- PDF invoice generation
+- Responsive bilingual interface
 
 ## 🅿️ Interactive Parking Visualization
 
