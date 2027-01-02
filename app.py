@@ -326,6 +326,10 @@ def parking():
 
         lon = float(request.args["lon"])
 
+        radius = int(request.args.get("radius", 2500))
+        if radius not in (1000, 2500, 5000, 10000, 20000):
+            raise ValueError()
+
         if not (6 <= lat <= 38 and 68 <= lon <= 98):
 
             raise ValueError()
@@ -342,7 +346,7 @@ def parking():
         [out:json][timeout:25];
 
         nwr["amenity"="parking"]
-        (around:2500,{lat},{lon});
+        (around:{radius},{lat},{lon});
 
         out center 100;
     """
@@ -1723,6 +1727,9 @@ install_parking_admin(app, db)
 
 from parking_catalog import install_parking_catalog
 install_parking_catalog(app, db)
+
+from explorer_upgrade import install_explorer_upgrade
+install_explorer_upgrade(app, db)
 
 from booking import install_booking
 install_booking(app, db)

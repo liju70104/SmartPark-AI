@@ -144,588 +144,229 @@ async function api(url, body) {
 // ADVANCED PARKING LOCATION DETAILS
 // ==========================================
 
-async function select(place, zoom = true) {
-
-    selected = place;
-
-    // Remove previous map marker
-
-    if (marker) {
-
-        marker.remove();
-
+/* Loaded by app.js via the installer, before the original registration handler.
+   All external/map data is rendered with textContent. No external booking is implied. */
+let searchOrigin = null, discoveryVersion = 0, inventory = [], managed = [], searchMatches = [];
+let pins = new Map(), savedOnly = false, directoryVisible = false;
+const explorerT = (en, ta) => {
+    try { return localStorage.getItem("smartpark-language") === "ta" ? ta : en; } catch (_) { return en; }
+};
+const eNode = (tag, text, cls) => {
+    const e = document.createElement(tag);
+    if (text != null) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
+};
+const eButton = (text, handler, cls="secondary") => {
+    const b=eNode("button", text, cls); b.type="button"; b.onclick=handler; return b;
+};
+const eLink=(text,href,external=false)=>{
+    const a=eNode("a",text,"explorer-action"); a.href=href;
+    if(external){a.target="_blank";a.rel="noopener noreferrer";}
+    return a;
+};
+const canonical = value => {
+    const m=String(value||"").match(/^https?:\/\/(?:www\.)?openstreetmap\.org\/(node|way|relation)\/(\d+)\/?$/i);
+    return m ? m[1]+"/"+m[2] : "";
+};
+const keyOf=p=>p.managed ? "managed:"+p.managed.id : "osm:"+canonical(p.osm);
+const coordsOf=p=>p.lat!=null&&p.lon!=null&&Number.isFinite(Number(p.lat))&&Number.isFinite(Number(p.lon));
+const radius=()=>Number($("explorerRadius").value);
+const vehicleFilter=()=> $("explorerVehicle").value;
+const currentUser = document.getElementById("explore")?.dataset.userId || "local";
+const favoriteKey="smartpark-explorer-favorites:"+currentUser;
+let favorites=new Set();
+try { favorites=new Set(JSON.parse(localStorage.getItem(favoriteKey)||"[]")); } catch(_) {}
+function toggleFavorite(p){
+    const key=keyOf(p);
+    favorites.has(key)?favorites.delete(key):favorites.add(key);
+    try{localStorage.setItem(favoriteKey,JSON.stringify([...favorites]));}catch(_){}
+    renderExplore();
+}
+function availableSlots(p){
+    const type=vehicleFilter();
+    return (p.managed?.slots||[]).filter(s=>s.status==="available"&&
+        (!type || s.vehicle_type===type || (type==="EV"&&Number(s.ev_zone)===1)));
+}
+function km(p){return p.distance_m==null ? explorerT("Distance unknown","தூரம் தெரியவில்லை") : (Number(p.distance_m)/1000).toFixed(2)+" km";}
+function selectOrigin(place){
+    if(!coordsOf(place)) return;
+    searchOrigin=place; selected=null; searchMatches=[]; directoryVisible=false;
+    $("facility").textContent=explorerT("Select a mapped parking facility first.","முதலில் parking இடத்தை தேர்வு செய்யவும்.");
+    $("startSession").disabled=true;
+    if(marker) marker.remove();
+    if(map){
+        marker=L.marker([Number(place.lat),Number(place.lon)]).addTo(map);
+        marker.bindPopup(eNode("strong",place.name));
+        map.setView([Number(place.lat),Number(place.lon)],14);
     }
-
-    // Display selected location
-
-    if (map) marker = L.marker([
-
-        place.lat,
-
-        place.lon
-
-    ]).addTo(map);
-
-    const popup = document.createElement("strong");
-
-    popup.textContent = place.name;
-
-    if (marker) marker.bindPopup(popup).openPopup();
-
-    if (zoom && map) {
-
-        map.setView(
-
-            [place.lat, place.lon],
-
-            17
-
-        );
-
-    }
-
-    // Enable nearby parking discovery
-
-    $("near").disabled = false;
-
-    // Allow registration for mapped parking only
-
-    $("facility").textContent = place.osm
-
-        ? place.name
-
-        : "Discover and select a mapped parking facility.";
-
-    $("startSession").disabled = !place.osm;
-
-    const container = $("selected");
-
-    container.replaceChildren();
-
-    // Parking location name
-
-    const title = document.createElement("h3");
-
-    title.textContent = place.name;
-
-    container.append(title);
-
-    // Address
-
-    const address = document.createElement("p");
-
-    address.className = "location-address";
-
-    address.textContent =
-
-        place.address || "Retrieving nearby address...";
-
-    container.append(address);
-
-    // Actual coordinates
-
-    const coordinates = document.createElement("p");
-
-    coordinates.className = "location-coordinates";
-
-    coordinates.textContent =
-
-        `Latitude: ${Number(place.lat).toFixed(6)} | ` +
-
-        `Longitude: ${Number(place.lon).toFixed(6)}`;
-
-    container.append(coordinates);
-
-    // Additional location details
-
-    const extraDetails = document.createElement("div");
-
-    extraDetails.className = "extra-location-details";
-
-    container.append(extraDetails);
-
-    // Operator availability status
-
-    const availability = document.createElement("p");
-
-    availability.className = "availability-badge";
-
-    availability.textContent =
-
-        "Live operator availability unavailable";
-
-    container.append(availability);
-
-    // Location action buttons
-
-    const actions = document.createElement("div");
-
-    actions.className = "location-action-buttons";
-
-    // Google Maps directions
-
-    const directions = document.createElement("a");
-
-    directions.className = "location-action";
-
-    directions.href =
-
-        `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lon}`;
-
-    directions.target = "_blank";
-
-    directions.rel = "noopener noreferrer";
-
-    directions.textContent = "Get Directions";
-
-    actions.append(directions);
-
-    // View original parking data
-
-    if (place.osm) {
-
-        const source = document.createElement("a");
-
-        source.className = "location-action";
-
-        source.href = place.osm;
-
-        source.target = "_blank";
-
-        source.rel = "noopener noreferrer";
-
-        source.textContent = "View Map Source";
-
-        actions.append(source);
-
-        // Navigate directly to vehicle registration
-
-        const registration =
-            document.createElement("button");
-
-        registration.textContent = "Register Parking";
-
-        registration.onclick = () => {
-
-            location.hash = "sessions";
-
-        };
-
-        actions.append(registration);
-
-    }
-
-    container.append(actions);
-
-    // Retrieve nearest mapped address
-
-    try {
-
-        const data = await api(
-
-            `/api/reverse-location?lat=${place.lat}&lon=${place.lon}`
-
-        );
-
-        // Prevent old requests from replacing
-        // newly selected location information
-
-        if (selected !== place) return;
-
-        if (
-
-            !place.address ||
-
-            place.address === "Address not mapped" ||
-
-            place.address === "Address not verified"
-
-        ) {
-
-            place.address =
-
-                "Nearby mapped address: " +
-
-                data.display_name;
-
-            address.textContent = place.address;
-
+    $("selected").replaceChildren(eNode("h3",place.name),eNode("p",place.address||""));
+    $("near").disabled=false;
+    discover();
+}
+function isMapped(p){return !!canonical(p.osm);}
+function selectParking(p,zoom=true){
+    selected=p;
+    $("facility").textContent=isMapped(p)&&!p.managed?p.name:explorerT("Select a mapped parking facility first.","முதலில் parking இடத்தை தேர்வு செய்யவும்.");
+    $("startSession").disabled=!(isMapped(p)&&!p.managed);
+    const c=$("selected");
+    c.replaceChildren(eNode("h3",p.name),eNode("p",p.address||explorerT("Address not mapped","முகவரி இல்லை")));
+    c.append(eNode("p",km(p)+" · "+explorerT("Straight-line distance","நேர்கோட்டு தூரம்")));
+    if(p.managed){
+        c.append(eNode("span",explorerT("SmartPark managed","SmartPark நிர்வாகம்"),"explorer-badge managed"));
+        c.append(eNode("p",availableSlots(p).length+" "+explorerT("available matching slots","காலியாக உள்ள slots")+" · ₹"+p.managed.hourly_rate+"/hr"));
+    }else{
+        c.append(eNode("span",explorerT("Live availability unknown","Live availability தெரியவில்லை"),"explorer-badge unknown"));
+        for(const [label,val] of [[explorerT("Mapped capacity","வரைபட capacity"),p.capacity],[explorerT("Access","அணுகல்"),p.access],[explorerT("Fee tag","கட்டண தகவல்"),p.fee],[explorerT("Parking type","Parking வகை"),p.parking_type],[explorerT("Opening hours (mapped)","நேரம் (வரைபடம்)"),p.opening_hours]]){
+            if(val!=null&&val!=="") c.append(eNode("p",label+": "+val));
         }
-
-        const details = [
-
-            ["Road", data.road],
-
-            ["Area", data.area],
-
-            ["City", data.city],
-
-            ["District", data.district],
-
-            ["State", data.state],
-
-            ["PIN Code", data.pincode]
-
-        ];
-
-        details.forEach(([label, value]) => {
-
-            if (!value) return;
-
-            const row = document.createElement("p");
-
-            row.textContent = `${label}: ${value}`;
-
-            extraDetails.append(row);
-
-        });
-
-        const note = document.createElement("p");
-
-        note.textContent =
-
-            "Address source: nearest mapped location. " +
-
-            "Operator address not independently verified.";
-
-        note.className = "location-source-note";
-
-        extraDetails.append(note);
-
-    } catch (error) {
-
-        if (selected !== place) return;
-
-        const note = document.createElement("p");
-
-        note.textContent = "Nearby address lookup unavailable.";
-
-        extraDetails.append(note);
-
+    }
+    const actions=eNode("div",null,"explorer-actions");
+    if(coordsOf(p)){
+        actions.append(eLink(explorerT("Get directions","வழி பார்க்க"),"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(p.lat+","+p.lon),true));
+        if(map&&zoom) map.setView([Number(p.lat),Number(p.lon)],16);
+        pins.get(keyOf(p))?.openTooltip?.();
+    }
+    if(isMapped(p)) actions.append(eLink(explorerT("View map source","Map source பார்க்க"),p.osm,true));
+    if(p.managed){
+        const a=availableSlots(p);
+        if(a.length) actions.append(eLink(explorerT("Choose slot & book","Slot தேர்வு செய்து பதிவு செய்ய"),"/bookings?location="+encodeURIComponent(p.managed.id)));
+    }else if(isMapped(p)){
+        actions.append(eButton(explorerT("Track external parking","வெளிப்புற parking பதிவு"),()=>{
+            location.hash="sessions";$("externalTracker").open=true;
+        }));
+    }
+    c.append(actions);
+}
+function parkingCard(p){
+    const card=eNode("article",null,"explorer-card");
+    const top=eNode("div",null,"explorer-card-top");
+    top.append(eNode("span",p.managed?explorerT("Managed parking","Managed parking"):explorerT("Mapped parking","Map parking"),"explorer-badge "+(p.managed?"managed":"unknown")));
+    const star=eButton(favorites.has(keyOf(p))?"★":"☆",()=>toggleFavorite(p),"explorer-star");
+    star.setAttribute("aria-label",favorites.has(keyOf(p))?"Remove favourite":"Save favourite"); top.append(star);
+    card.append(top,eNode("h3",p.name),eNode("p",p.address||explorerT("Address not mapped","முகவரி இல்லை")),eNode("strong",km(p)));
+    if(p.managed){
+        card.append(eNode("p",availableSlots(p).length+" "+explorerT("matching available slots","காலியான slots")+" · ₹"+p.managed.hourly_rate+"/hr"));
+    }else{
+        card.append(eNode("p",explorerT("Live availability unknown","Live availability தெரியவில்லை")));
+        if(p.capacity!=null&&p.capacity!=="")card.append(eNode("p",explorerT("Mapped capacity","Map capacity")+": "+p.capacity));
+    }
+    const actions=eNode("div",null,"explorer-actions");
+    actions.append(eButton(explorerT("View details","விவரங்கள்"),()=>selectParking(p)));
+    if(p.managed&&availableSlots(p).length)actions.append(eLink(explorerT("Choose slot","Slot தேர்வு"),"/bookings?location="+encodeURIComponent(p.managed.id)));
+    if(coordsOf(p)) actions.append(eLink(explorerT("Directions","வழி"),"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(p.lat+","+p.lon),true));
+    card.append(actions);return card;
+}
+function mergeResults(){
+    const keyed=new Map();
+    for(const p of inventory){const k=canonical(p.osm);if(k&&coordsOf(p))keyed.set(k,p);}
+    const results=[],matched=new Set();
+    for(const m of managed){
+        const k=canonical(m.osm),p=keyed.get(k);
+        if(p||coordsOf(m)){
+            const loc={...p,...m,managed:m,osm:m.osm||p?.osm};
+            if(p) {loc.lat=p.lat;loc.lon=p.lon;loc.distance_m=p.distance_m;}
+            if(loc.distance_m<=radius())results.push(loc);
+            if(k)matched.add(k);
+        } else if(directoryVisible){
+            results.push({...m,managed:m,distance_m:null});
+        }
+    }
+    for(const [k,p] of keyed){if(!matched.has(k))results.push(p);}
+    return results;
+}
+function renderExplore(){
+    const results=$("results");results.replaceChildren();parkingLayer.clearLayers();pins.clear();
+    if(searchMatches.length){
+        results.append(eNode("p",explorerT("Choose your destination","இடத்தை தேர்வு செய்யவும்")));
+        for(const p of searchMatches){
+            const c=eNode("article",null,"explorer-card");c.append(eNode("h3",p.name),eNode("p",p.address),eButton(explorerT("Find nearby parking","அருகில் parking தேட"),()=>selectOrigin(p)));results.append(c);
+        }
+        return;
+    }
+    let rows=mergeResults().filter(p=>{
+        const source=$("explorerSource").value;
+        if(savedOnly&&!favorites.has(keyOf(p)))return false;
+        if(source==="managed"&&!p.managed || source==="mapped"&&p.managed)return false;
+        if(vehicleFilter()&&p.managed&&!availableSlots(p).length)return false;
+        if(vehicleFilter()&&!p.managed&&!$("includeUnknown").checked)return false;
+        return true;
+    });
+    const sort=$("explorerSort").value;
+    rows.sort((a,b)=>{
+        const dist=(a.distance_m??Infinity)-(b.distance_m??Infinity);
+        if(sort==="recommended"){
+            const score=p=>p.managed&&availableSlots(p).length?0:p.managed?2:1;
+            return score(a)-score(b)||dist||0;
+        }
+        if(sort==="price")return (a.managed?.hourly_rate??Infinity)-(b.managed?.hourly_rate??Infinity)||dist||0;
+        return dist||0;
+    });
+    $("explorerCount").textContent=rows.length;
+    if(!rows.length)results.append(eNode("div",explorerT("No matching parking found. Try a larger radius or change filters.","Parking கிடைக்கவில்லை. Radius அல்லது filter மாற்றவும்."),"explorer-empty"));
+    for(const p of rows){
+        results.append(parkingCard(p));
+        if(map&&coordsOf(p)){
+            const pin=L.circleMarker([Number(p.lat),Number(p.lon)],{color:"#fff",fillColor:p.managed?"#16a779":"#3888df",fillOpacity:.95,weight:2,radius:p.managed?9:7}).addTo(parkingLayer);
+            pin.bindTooltip(eNode("span",p.name));pin.on("click",()=>selectParking(p,false));pins.set(keyOf(p),pin);
+        }
     }
 }
-
-// ==========================================
-// DISPLAY SEARCH AND PARKING RESULTS
-// ==========================================
-
-// ==========================================
-// DISPLAY LOCATION AND PARKING RESULTS
-// ==========================================
-
-function show(items, parking = false) {
-
-    $("results").replaceChildren();
-
-    parkingLayer.clearLayers();
-
-    for (const place of items) {
-
-        const box = document.createElement("article");
-
-        box.className = "result";
-
-        // Parking name
-
-        const title = document.createElement("strong");
-
-        title.textContent = place.name;
-
-        // Parking address
-
-        const description = document.createElement("p");
-
-        description.textContent =
-            place.address || "Address unavailable";
-
-        box.append(title, description);
-
-        if (parking) {
-
-            const meta = document.createElement("p");
-
-            const distance =
-                place.distance_m != null
-
-                    ? (place.distance_m / 1000).toFixed(2)
-                      + " km"
-
-                    : "Unknown";
-
-            meta.textContent =
-
-                `Distance: ${distance} · ` +
-
-                `Mapped capacity: ${place.capacity || "Unknown"} · ` +
-
-                `Access: ${place.access || "Unknown"} · ` +
-
-                `Fee tag: ${place.fee || "Unknown"} · ` +
-
-                "Live availability: unavailable";
-
-            box.append(meta);
-
-            // Create parking marker
-
-            if (map) {
-
-            const parkingMarker = L.circleMarker(
-
-                [place.lat, place.lon],
-
-                {
-
-                    color: "#ffffff",
-
-                    fillColor: "#089b86",
-
-                    fillOpacity: 0.95,
-
-                    weight: 2,
-
-                    radius: 8
-
-                }
-
-            ).addTo(parkingLayer);
-
-            // Show actual mapped parking name
-
-            if (
-
-                place.name &&
-
-                place.name !== "Unnamed mapped parking"
-
-            ) {
-
-                const label =
-                    document.createElement("span");
-
-                label.textContent = place.name;
-
-                parkingMarker.bindTooltip(label, {
-
-                    direction: "top",
-
-                    offset: [0, -6],
-
-                    permanent: false,
-
-                    className: "parking-map-label"
-
-                });
-
-            }
-
-            // Select parking by clicking marker
-
-            parkingMarker.on("click", () => {
-
-                select(place, false);
-
-            });
-
-            }
-
-        }
-
-        // Select location button
-
-        const button = document.createElement("button");
-
-        button.textContent = "Select";
-
-        button.onclick = () => {
-
-            select(place);
-
-        };
-
-        box.append(button);
-
-        $("results").append(box);
-
-    }
-
+async function discover(){
+    if(!searchOrigin)return;
+    const token=++discoveryVersion, center=searchOrigin, rad=radius();
+    inventory=[];managed=[];renderExplore();
+    $("near").disabled=true;status(explorerT("Searching nearby parking…","அருகில் parking தேடுகிறது…"));
+    const qs="lat="+encodeURIComponent(center.lat)+"&lon="+encodeURIComponent(center.lon)+"&radius="+rad;
+    let localOK=false, liveOK=false, failures=0;
+    const add=rows=>{const merged=new Map(inventory.map(p=>[canonical(p.osm),p]));for(const p of rows){const k=canonical(p.osm);if(k)merged.set(k,{...merged.get(k),...p});}inventory=[...merged.values()];};
+    await Promise.all([
+        api("/api/explorer/inventory?"+qs).then(data=>{
+            if(token!==discoveryVersion)return;localOK=true;managed=data.managed||[];add(data.mapped||[]);renderExplore();
+        }).catch(()=>{failures++;}),
+        api("/api/parking?"+qs).then(data=>{
+            if(token!==discoveryVersion)return;liveOK=true;add(data);renderExplore();
+        }).catch(()=>{failures++;})
+    ]);
+    if(token!==discoveryVersion)return;
+    $("near").disabled=false;
+    status(failures? (localOK||liveOK?explorerT("Partial results. One data source is unavailable; retry if needed.","ஒரு data source கிடைக்கவில்லை; மீண்டும் முயற்சிக்கவும்."):explorerT("Parking lookup unavailable. Retry discovery.","Parking தேடல் கிடைக்கவில்லை.")):explorerT("Parking results updated. Mapped availability is not verified.","Parking results update ஆனது. Map availability உறுதி இல்லை."));
 }
-
-$("search").onsubmit = async event => {
-
-    event.preventDefault();
-
-    const button = event.target.querySelector("button");
-
-    button.disabled = true;
-
-    status("Searching locations across India...");
-
-    try {
-
-        const items = await api(
-            "/api/locations?q=" +
-            encodeURIComponent($("q").value)
-        );
-
-        show(items);
-
-        status(items.length + " mapped locations found");
-
-    } catch (error) {
-
-        status(error.message);
-
-    } finally {
-
-        button.disabled = false;
-    }
+$("search").onsubmit=async event=>{
+    event.preventDefault();const q=$("q").value.trim();if(!q)return;
+    const token=++discoveryVersion;const btn=event.target.querySelector("button");btn.disabled=true;
+    status(explorerT("Searching locations…","இடங்களை தேடுகிறது…"));
+    try{
+        const data=await api("/api/locations?q="+encodeURIComponent(q));
+        if(token!==discoveryVersion)return;
+        if(!data.length){status(explorerT("No destination found.","இடம் கிடைக்கவில்லை."));return;}
+        selectOrigin(data[0]);
+        // Alternatives remain explicitly accessible, without silently changing the search center.
+        const opts=$("explorerAlternatives");opts.replaceChildren();
+        for(const p of data){const o=eNode("option",p.address||p.name);o.value=String(opts.options.length);opts.append(o);}
+        opts.hidden=data.length<2;opts.onchange=()=>selectOrigin(data[Number(opts.value)]);
+    }catch(e){if(token===discoveryVersion)status(e.message);}finally{btn.disabled=false;}
 };
-
-// ==========================================
-// MANUAL MAP PIN SELECTION
-// ==========================================
-
-$("pin").onclick = () => {
-
-    pin = true;
-
-    status("Click anywhere on the map to select a location.");
+$("pin").onclick=()=>{pin=true;status(explorerT("Tap a point on the map.","Map-ல் இடத்தை தேர்வு செய்யவும்."));};
+map?.on("click",event=>{if(!pin)return;pin=false;selectOrigin({name:explorerT("Selected map point","தேர்வு செய்த இடம்"),lat:event.latlng.lat,lon:event.latlng.lng});});
+$("gps").onclick=()=>{
+    if(!navigator.geolocation)return status(explorerT("Location unavailable.","Location கிடைக்கவில்லை."));
+    status(explorerT("Detecting location…","Location தேடுகிறது…"));
+    navigator.geolocation.getCurrentPosition(pos=>{
+        const {latitude:lat,longitude:lon,accuracy}=pos.coords;
+        if(accuracy>500)return status(explorerT("Location is too approximate. Select a map point or search.","Location துல்லியமாக இல்லை; search செய்யவும்."));
+        if(accuracyCircle)accuracyCircle.remove();
+        if(map)accuracyCircle=L.circle([lat,lon],{radius:accuracy,color:"#22d3ee",fillOpacity:.1}).addTo(map);
+        selectOrigin({name:explorerT("Device location","Device location"),lat,lon});
+    },()=>status(explorerT("Location permission unavailable. Search instead.","Location permission இல்லை; search செய்யவும்.")),{enableHighAccuracy:true,maximumAge:0,timeout:20000});
 };
+$("near").onclick=discover;
+$("explorerRadius").onchange=()=>{if(searchOrigin)discover();};
+for(const id of ["explorerVehicle","explorerSource","explorerSort","includeUnknown"])$(id).onchange=renderExplore;
+$("explorerFavorites").onclick=()=>{savedOnly=!savedOnly;$("explorerFavorites").setAttribute("aria-pressed",String(savedOnly));renderExplore();};
+$("explorerDirectory").onclick=()=>{directoryVisible=!directoryVisible;$("explorerDirectory").setAttribute("aria-pressed",String(directoryVisible));renderExplore();};
 
-map?.on("click", event => {
-
-    if (!pin) return;
-
-    pin = false;
-
-    select({
-        name: "Manually selected point",
-        address: "Address not verified",
-        lat: event.latlng.lat,
-        lon: event.latlng.lng
-    }, false);
-
-    status("Location selected. Discover nearby parking.");
-});
-
-// ==========================================
-// GPS LOCATION WITH ACCURACY VALIDATION
-// ==========================================
-
-$("gps").onclick = () => {
-
-    if (!navigator.geolocation) {
-
-        return status("Geolocation is not supported.");
-    }
-
-    status("Detecting your current location...");
-
-    navigator.geolocation.getCurrentPosition(
-
-        position => {
-
-            const {
-                latitude: lat,
-                longitude: lon,
-                accuracy
-            } = position.coords;
-
-            if (accuracyCircle) {
-                accuracyCircle.remove();
-            }
-
-            if (accuracy > 500) {
-
-                status(
-                    `Approximate location only ` +
-                    `(±${Math.round(accuracy)} m). ` +
-                    "Please search or select your location manually."
-                );
-
-                return;
-            }
-
-            accuracyCircle = L.circle(
-                [lat, lon],
-                {
-                    radius: accuracy,
-                    color: "#22d3ee",
-                    fillColor: "#22d3ee",
-                    fillOpacity: 0.15
-                }
-            ).addTo(map);
-
-            select({
-                name: "Device location",
-                address: "Address not verified",
-                lat,
-                lon
-            });
-
-            status(
-                `Location detected. Accuracy: ` +
-                `±${Math.round(accuracy)} metres`
-            );
-        },
-
-        () => {
-
-            status(
-                "Location unavailable. Use search or manual pin."
-            );
-        },
-
-        {
-            enableHighAccuracy: true,
-            maximumAge: 0,
-            timeout: 20000
-        }
-    );
-};
-
-// ==========================================
-// NEARBY PARKING DISCOVERY
-// ==========================================
-
-$("near").onclick = async () => {
-
-    if (!selected) return;
-
-    const button = $("near");
-
-    button.disabled = true;
-
-    status("Discovering nearby mapped parking areas...");
-
-    try {
-
-        const items = await api(
-            `/api/parking?lat=${selected.lat}&lon=${selected.lon}`
-        );
-
-        show(items, true);
-
-        status(
-            items.length +
-            " mapped parking areas found. " +
-            "Access and availability not verified."
-        );
-
-    } catch (error) {
-
-        status(error.message);
-
-    } finally {
-
-        button.disabled = false;
-    }
-};
-
-// ==========================================
-// VEHICLE PARKING REGISTRATION
-// ==========================================
+if(!map){$("pin").disabled=true;$("map").classList.add("explorer-map-unavailable");$("map").textContent=explorerT("Map unavailable. Search still works.","Map கிடைக்கவில்லை. Search செய்யலாம்.");}
 
 
 $("register").onsubmit = async event => {
@@ -1376,11 +1017,56 @@ $("exportCSV").onclick = () => {
 // SMARTPARK - SESSION AND PAYMENT DASHBOARD
 // ==========================================
 
-async function refresh() {
+let sessionMode="active";
+let sessionRefreshRunning=false;
+function summarySessions(rows){
+    $("sessionActive").textContent=rows.filter(r=>r.status==="active").length;
+    $("sessionCompleted").textContent=rows.filter(r=>r.status!=="active"&&r.finish!=null).length;
+    $("sessionTotal").textContent="₹"+rows.filter(r=>r.finish!=null).reduce((total,r)=>total+(Number(r.amount)||0),0).toFixed(2);
+}
+function updateSessionsView(){
+    const holder=$("records");
+    holder.querySelector(".session-empty")?.remove();
+    const cards=[...holder.querySelectorAll(".record[data-session-status]")];
+    let count=0;
+    for(const card of cards){card.hidden=sessionMode==="active"&&card.dataset.sessionStatus!=="active";if(!card.hidden)count++;}
+    if(!count){
+        const empty=eNode("div",null,"session-empty");
+        empty.append(eNode("h3",sessionMode==="active"?explorerT("No active parking sessions","Active parking session இல்லை"):explorerT("No parking sessions yet","Parking session இல்லை")),
+            eNode("p",explorerT("Reserve a managed slot. Your session appears after an administrator verifies entry.","Managed slot பதிவு செய்யவும். Admin entry verify செய்ததும் session வரும்.")));
+        const actions=eNode("div",null,"session-actions");
+        actions.append(eLink(explorerT("Find parking","Parking தேட"),"#explore"),eLink(explorerT("My Bookings","என் bookings"),"/bookings"));
+        empty.append(actions);holder.append(empty);
+    }
+}
+for(const [id,mode] of [["sessionShowActive","active"],["sessionShowAll","all"]]){
+    $(id).onclick=()=>{sessionMode=mode;$("sessionShowActive").setAttribute("aria-pressed",String(mode==="active"));$("sessionShowAll").setAttribute("aria-pressed",String(mode==="all"));updateSessionsView();};
+}
+$("sessionReload").onclick=()=>refresh();
+setInterval(()=>{if(!document.hidden&&!$("sessions").hidden)refresh();},30000);
+window.addEventListener("hashchange",()=>{if(location.hash==="#sessions")refresh();});
+function enhanceSessionCard(element,record){
+    element.dataset.sessionStatus=record.status;
+    const info=eNode("div",null,"session-meta");
+    info.append(eNode("p",record.booking_id!=null?explorerT("Managed QR session","Managed QR session"):explorerT("Personal external tracking","Personal parking பதிவு")));
+    info.append(eNode("p",explorerT("Hourly rate","மணி கட்டணம்")+": ₹"+record.rate+"/hr"));
+    if(record.booking_reference)info.append(eNode("p","Booking: "+record.booking_reference));
+    if(record.slot_label)info.append(eNode("p","Slot: "+record.slot_label+(record.slot_floor?" · "+record.slot_floor:"")));
+    if(record.booking_duration)info.append(eNode("p",explorerT("Reserved duration","முன்பதிவு நேரம்")+": "+record.booking_duration+"h"));
+    element.append(info);
+    if(record.booking_id!=null&&record.booking_reference){
+        element.append(eLink(explorerT("View QR ticket","QR ticket பார்க்க"),"/bookings/"+encodeURIComponent(record.booking_id)+"/ticket"));
+    }
+}
 
+
+async function refresh() {
+    if(sessionRefreshRunning)return;
+    sessionRefreshRunning=true;
     try {
 
-        const rows = await api("/api/sessions");
+        const rows = await api("/api/explorer/sessions");
+        summarySessions(rows);
 renderAnalytics(rows);
 loadHistory(rows);
         $("records").replaceChildren();
@@ -1389,8 +1075,7 @@ loadHistory(rows);
 
         if (rows.length === 0) {
 
-            $("records").textContent =
-                "No parking sessions available.";
+            updateSessionsView();
 
             return;
         }
@@ -1449,6 +1134,7 @@ loadHistory(rows);
                     : record.status.toUpperCase();
 
             element.append(badge);
+            enhanceSessionCard(element,record);
 
             // ==========================================
             // ACTIVE PARKING SESSION
@@ -1733,12 +1419,12 @@ loadHistory(rows);
 
         }
 
+        updateSessionsView();
         tick();
 
     } catch (error) {
-
         $("records").textContent = error.message;
-    }
+    } finally { sessionRefreshRunning=false; }
 }
 
 
@@ -1800,7 +1486,7 @@ const pages = {
 
     explore: "Find parking",
 
-    sessions: "Parking operations",
+    sessions: "My Parking Sessions",
 
     history: "History & reports",
 

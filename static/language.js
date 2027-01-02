@@ -1,6 +1,38 @@
 (() => {
 
     const dictionary = {
+        "My Parking Sessions": "என் Parking Sessions",
+        "Intelligent Parking Explorer": "Smart Parking தேடல்",
+        "Discover mapped parking or reserve available SmartPark slots.": "Map parking தேடவும் அல்லது SmartPark slot பதிவு செய்யவும்.",
+        "Track verified entry, parking time, exit and billing.": "Entry, parking நேரம், exit மற்றும் bill பார்க்கவும்.",
+        "Discover parking": "Parking தேட",
+        "Search radius": "தேடும் தூரம்",
+        "Vehicle": "வாகனம்",
+        "Parking source": "Parking வகை",
+        "Sort by": "வரிசை",
+        "All vehicles": "அனைத்து வாகனங்கள்",
+        "All parking": "அனைத்து parking",
+        "Managed only": "Managed மட்டும்",
+        "Mapped only": "Map மட்டும்",
+        "Recommended": "பரிந்துரை",
+        "Nearest first": "அருகில் முதலில்",
+        "Known price": "தெரிந்த கட்டணம்",
+        "Include mapped parking with unknown vehicle compatibility": "வாகன வகை தெரியாத map parking-ஐ சேர்க்கவும்",
+        "☆ Favourites": "☆ பிடித்த இடங்கள்",
+        "Unlocated managed parking": "Map location இல்லாத managed parking",
+        "Recommendations prioritize available matching managed slots, then distance. Distances are straight-line estimates.": "காலியான managed slots மற்றும் தூரத்தை வைத்து பரிந்துரை. தூரம் நேர்கோட்டு கணக்கு.",
+        "Parking results": "Parking முடிவுகள்",
+        "Search a destination to discover parking.": "Parking தேட இடத்தை தேர்வு செய்யவும்.",
+        "No parking selected": "Parking தேர்வு செய்யவில்லை",
+        "Active sessions": "Active sessions",
+        "Completed sessions": "முடிந்த sessions",
+        "Recorded bills": "பதிவு செய்த bills",
+        "Active": "Active",
+        "All sessions": "அனைத்து sessions",
+        "Refresh": "புதுப்பிக்க",
+        "Optional: Track external parking": "விருப்பம்: வெளிப்புற parking பதிவு",
+        "Personal tracking only. This does not reserve a space or pay an external operator.": "Personal பதிவு மட்டும். Slot பதிவு அல்லது payment அல்ல.",
+
 
         "Overview":
             "கண்ணோட்டம்",

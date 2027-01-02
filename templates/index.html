@@ -39,6 +39,7 @@
 <link rel="icon" type="image/png" href="/static/images/smartpark-logo.png">
 <link rel="stylesheet" href="/static/mobile.css?v=20270101-3">
 <script src="/static/mobile.js?v=20270101-3" defer></script>
+<link rel="stylesheet" href="/static/explorer-upgrade.css?v=1">
 </head>
 
 <body>
@@ -86,7 +87,7 @@
 
                 <span class="menu-icon">↔</span>
 
-                Parking operations
+                My Parking Sessions
 
             </a>
 
@@ -434,101 +435,33 @@
              FIND PARKING PAGE
         ====================================== -->
 
-        <section id="explore" hidden>
-
-            <div class="intro">
-
-                <div>
-
-                    <small>LOCATION INTELLIGENCE</small>
-
-                    <h1>Find your next parking spot.</h1>
-
-                    <p>
-
-                        Explore mapped parking across India.
-                        Availability requires operator integration.
-
-                    </p>
-
-                </div>
-
-                <button id="gps">
-
-                    ◎ Locate me
-
-                </button>
-
+        <section id="explore" data-user-id="{{ g.user.id }}" hidden>
+    <div class="intro"><div><h2>Intelligent Parking Explorer</h2><p>Discover mapped parking or reserve available SmartPark slots.</p></div><button id="gps" type="button">◎ Locate me</button></div>
+    <div class="explorer-workspace">
+        <div class="explorer-side">
+          <div class="explorer-controls">
+            <form id="search"><label for="q">Search India</label><div class="searchrow"><input id="q" required placeholder="City, mall, airport..."><button type="submit">Search</button></div></form>
+            <select id="explorerAlternatives" aria-label="Alternative destinations" hidden></select>
+            <p id="status" role="status" aria-live="polite">Choose a location to begin.</p>
+            <div class="explorer-actions"><button id="pin" type="button" class="secondary">Select a point on map</button><button id="near" type="button" disabled>Discover parking</button></div>
+            <div class="explorer-filters">
+                <label>Search radius<select id="explorerRadius"><option value="1000">1 km</option><option value="2500" selected>2.5 km</option><option value="5000">5 km</option><option value="10000">10 km</option><option value="20000">20 km</option></select></label>
+                <label>Vehicle<select id="explorerVehicle"><option value="">All vehicles</option><option value="Car">Car</option><option value="Bike">Bike</option><option value="SUV">SUV</option><option value="EV">EV</option><option value="Other">Other</option></select></label>
+                <label>Parking source<select id="explorerSource"><option value="">All parking</option><option value="managed">Managed only</option><option value="mapped">Mapped only</option></select></label>
+                <label>Sort by<select id="explorerSort"><option value="recommended">Recommended</option><option value="distance">Nearest first</option><option value="price">Known price</option></select></label>
             </div>
-
-            <div class="workspace">
-
-                <aside>
-
-                    <form id="search">
-
-                        <label for="q">
-
-                            Search India
-
-                        </label>
-
-                        <div class="searchrow">
-
-                            <input
-                                id="q"
-                                required
-                                placeholder="City, mall, airport..."
-                            >
-
-                            <button type="submit">
-
-                                Search
-
-                            </button>
-
-                        </div>
-
-                    </form>
-
-                    <p id="status" role="status">
-
-                        Choose a location to begin.
-
-                    </p>
-
-                    <button id="pin" class="secondary">
-
-                        Select a point on map
-
-                    </button>
-
-                    <button id="near" disabled>
-
-                        Discover parking within 2.5 km
-
-                    </button>
-
-                    <div id="results"></div>
-
-                </aside>
-
-                <div class="mapwrap">
-
-                    <div id="map"></div>
-
-                    <div id="selected"
-                         class="selection">
-
-                        No location selected
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </section>
+            <label class="explorer-check"><input type="checkbox" id="includeUnknown" checked>Include mapped parking with unknown vehicle compatibility</label>
+            <div class="explorer-actions"><button id="explorerFavorites" type="button" class="secondary" aria-pressed="false">☆ Favourites</button><button id="explorerDirectory" type="button" class="secondary" aria-pressed="false">Unlocated managed parking</button></div>
+            <p class="explorer-note">Recommendations prioritize available matching managed slots, then distance. Distances are straight-line estimates.</p>
+          </div>
+          <div class="explorer-result-panel">
+            <div class="explorer-count"><strong>Parking results</strong><span id="explorerCount">0</span></div>
+            <div id="results"><div class="explorer-empty">Search a destination to discover parking.</div></div>
+          </div>
+        </div>
+        <div class="explorer-map"><div id="map"></div><div id="selected" class="selection">No parking selected</div></div>
+    </div>
+</section>
 
 
         <!-- =====================================
@@ -696,31 +629,16 @@
         ====================================== -->
 
         <section id="sessions" hidden>
-
-            <div class="intro">
-
-                <div>
-
-                    <small>OPERATIONS</small>
-
-                    <h2>Parking sessions &amp; billing</h2>
-
-                    <p>
-
-                        Local records only. Not connected
-                        to external parking operators.
-
-                    </p>
-
-                </div>
-
-            </div>
-
-            <div class="panel">
-
-                <!-- VEHICLE REGISTRATION -->
-
-                <form id="register">
+    <div class="intro"><div><h2>My Parking Sessions</h2><p>Track verified entry, parking time, exit and billing.</p></div><a class="primary-link" href="/bookings">My Bookings →</a></div>
+    <div class="session-summary">
+        <div class="session-summary-card"><span>Active sessions</span><strong id="sessionActive">—</strong></div>
+        <div class="session-summary-card"><span>Completed sessions</span><strong id="sessionCompleted">—</strong></div>
+        <div class="session-summary-card"><span>Recorded bills</span><strong id="sessionTotal">—</strong></div>
+    </div>
+    <div class="session-tabs"><button id="sessionShowActive" type="button" class="secondary" aria-pressed="true">Active</button><button id="sessionShowAll" type="button" class="secondary" aria-pressed="false">All sessions</button><button id="sessionReload" type="button" class="secondary">Refresh</button><a class="primary-link" href="#history">History &amp; reports</a></div>
+    <div id="records" aria-live="polite"></div>
+    <details id="externalTracker" class="external-track"><summary>Optional: Track external parking</summary><p>Personal tracking only. This does not reserve a space or pay an external operator.</p>
+    <form id="register">
 
                     <h3>Vehicle Registration</h3>
 
@@ -834,14 +752,8 @@
                     </button>
 
                 </form>
-
-                <!-- ACTIVE SESSIONS AND BILLS -->
-
-                <div id="records"></div>
-
-            </div>
-
-        </section>
+    </details>
+</section>
 
 
         <!-- =====================================
@@ -1102,7 +1014,7 @@
 
     <!-- SMARTPARK JAVASCRIPT -->
 
-    <script src="/static/app.js">
+    <script src="/static/app.js?v=explorer-1">
     </script>
 
 <script src="/static/sidebar-icons.js"></script>

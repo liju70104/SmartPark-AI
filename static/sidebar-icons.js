@@ -10,7 +10,7 @@ const sidebarIcons = {
         `<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
          <circle cx="12" cy="10" r="2.5"/>`,
 
-    "Parking operations":
+    "My Parking Sessions":
         `<path d="M3 7h18"/>
          <path d="m17 3 4 4-4 4"/>
          <path d="M21 17H3"/>

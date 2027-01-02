@@ -196,6 +196,7 @@
 
 
     let locations = [];
+    let explorerInitialLocation = new URLSearchParams(location.search).get("location");
 
     
     let selectedSlot = null;
@@ -513,7 +514,8 @@ if (Number(slot.ev_zone) === 1) {
 
             const data = await response.json();
 
-            const previous = locationSelect.value;
+            const previous = explorerInitialLocation || locationSelect.value;
+            explorerInitialLocation = null;
 
             locations = data.locations || [];
 
